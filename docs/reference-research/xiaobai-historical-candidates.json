@@ -22,7 +22,9 @@
       "runtime_minutes_until_shutdown": 421,
       "sponsorship_status": "not_disclosed_in_article",
       "comparison_enabled": false,
-      "review_status": "historical_system_and_sponsorship_review_pending"
+      "review_status": "historical_system_and_sponsorship_review_pending",
+      "evidence_url": "https://www.sohu.com/a/622459806_359616",
+      "scenario": "mixed_until_shutdown_3.0"
     },
     {
       "model": "Redmi K60 Pro",
@@ -42,7 +44,9 @@
       "runtime_minutes_until_shutdown": 404,
       "sponsorship_status": "not_disclosed_in_article",
       "comparison_enabled": false,
-      "review_status": "historical_system_and_sponsorship_review_pending"
+      "review_status": "historical_system_and_sponsorship_review_pending",
+      "evidence_url": "https://www.sohu.com/a/622459806_359616",
+      "scenario": "mixed_until_shutdown_3.0"
     },
     {
       "model": "iQOO 12",
@@ -103,7 +107,9 @@
       "runtime_minutes_until_shutdown": 371,
       "sponsorship_status": "not_disclosed_in_article",
       "comparison_enabled": false,
-      "review_status": "historical_system_and_sponsorship_review_pending"
+      "review_status": "historical_system_and_sponsorship_review_pending",
+      "evidence_url": "https://www.sohu.com/a/615859632_359616",
+      "scenario": "mixed_until_shutdown_3.0"
     },
     {
       "model": "vivo X90 Pro+",
@@ -123,7 +129,9 @@
       "runtime_minutes_until_shutdown": 361,
       "sponsorship_status": "not_disclosed_in_article",
       "comparison_enabled": false,
-      "review_status": "historical_system_and_sponsorship_review_pending"
+      "review_status": "historical_system_and_sponsorship_review_pending",
+      "evidence_url": "https://www.sohu.com/a/615859632_359616",
+      "scenario": "mixed_until_shutdown_3.0"
     },
     {
       "model": "iQOO 11",
@@ -143,7 +151,9 @@
       "runtime_minutes_until_shutdown": 383,
       "sponsorship_status": "not_disclosed_in_article",
       "comparison_enabled": false,
-      "review_status": "historical_system_and_sponsorship_review_pending"
+      "review_status": "historical_system_and_sponsorship_review_pending",
+      "evidence_url": "https://www.sohu.com/a/615859632_359616",
+      "scenario": "mixed_until_shutdown_3.0"
     }
   ]
 }
