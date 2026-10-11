@@ -51,6 +51,7 @@ internal object AgentResponseFocusPolicy {
                     })
                 }
                 PowerQuestionIntent.DRAIN_RATE -> {
+                    appendLine(com.aegis.apa.model.DrainRateInterpretation.modelInstruction(language))
                     appendLine(if (english) {
                         "Prioritize the supplied drain rate, its unit and measurement window, not an app culprit. Use only report-provided, locally validated rates/projections; never infer a rate from one charge reading or foreground time. Do not project full runtime from a window under 2 hours. Do not label a rate abnormal without a comparable baseline. If there is no validated rate, give one APA unplugged observation step; do not invent a numeric result."
                     } else {

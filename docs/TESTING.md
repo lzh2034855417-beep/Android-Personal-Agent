@@ -339,3 +339,10 @@ After the approved branch was locally synchronized to `D:/AndroidPersonalAgent`,
 - 菜单打开时第一次外部触摸仅取消原生菜单协程会话，不同时清焦点或隐藏键盘；第二次外部触摸退出编辑。保持原生剪贴板菜单，草稿不清空。
 - 771 项 JVM 测试通过，0 failures/errors；Debug/Release Lint 与仪器 APK、正式签名 Release APK 构建通过。新增测试验证会话关闭、重复打开及页面退出清理，更新真机测试断言。
 - 当前 adb 未检测到设备，本次未运行真机仪器测试，菜单退出动画的实际流畅度尚待手机验收；未安装、未更新手机 Download。旧正式包保留，新包另存 APA-v0.3.1-paste-menu-test.apk。
+
+### 0.3.2 第一项：有效速率与可比基线（2026-10-11）
+
+- 独立工作树 output-032 / codex/apa-0.3.2-output；0.3.2-dev / versionCode 7。0.3.1 APK SHA-256 仍为 676C10DB59EDCBCD0668BFF5DCDCCC55795101D4D51BFB9AFE63C180274F9E03，未覆盖安装或改手机 Download。
+- 新增三项生产路径回归：双语系统报告、双语在线提示、双语应用内观察；三项均先失败后修复。审查发现有效窗口仍要求补测的中文提示冲突，额外断言先失败后修复；独立复核通过。
+- 最终命令 testDebugUnitTest lintDebug lintRelease assembleDebug --offline --console=plain --no-daemon 成功。774 项 JVM 测试，0 failures/errors；Debug/Release Lint 0 错误；独立预览 APK 构建通过。
+- 本轮仅第一项实现和自动化验证；真实模型遵从、实际设备页面、普通用户理解尚未验收。未声称已实现续航移入详情或其余清单项目。vivo/iQOO 真实报告仍待用户测试。

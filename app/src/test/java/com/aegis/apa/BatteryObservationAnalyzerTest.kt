@@ -14,6 +14,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BatteryObservationAnalyzerTest {
+    @Test fun validObservationSeparatesMeasuredRateFromFastSlowJudgment() {
+        val result = BatteryObservationAnalyzer.finish(
+            BatteryObservationPoint(Instant.EPOCH, 80, charging = false),
+            BatteryObservationPoint(Instant.EPOCH.plusSeconds(7200), 78, charging = false))
+        val zh = BatteryObservationReportBuilder.build(result)
+        val en = BatteryObservationReportBuilder.build(result, com.aegis.apa.localization.AppLanguage.EN)
+        assertTrue(zh.contains("没有相近使用条件的对照，不能仅凭这个速率判断耗电快慢"))
+        assertTrue(en.contains("Without a comparison under similar usage conditions"))
+        assertTrue(zh.contains("1.00%/小时"))
+    }
     private val start = Instant.parse("2026-09-14T00:00:00Z")
 
     @Test

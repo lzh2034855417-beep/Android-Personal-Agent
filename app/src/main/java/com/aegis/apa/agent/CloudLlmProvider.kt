@@ -239,7 +239,9 @@ internal fun buildCloudAnalysisPrompt(
                 } else {
                     appendLine("诊断没有提供经过验证的统计周期平均耗电；没有统计周期平均耗电时不得编造速度，只建议在 APA 内完成一次未充电的应用内续航观察。")
                 }
-                appendLine("如果无法判断速度，围绕速率缺口给出一个测量步骤，不转去解释无关的应用排行。")
+                if (!hasValidatedDrainWindow) {
+                    appendLine("仅在缺少有效实测速率时，围绕速率缺口给出一个测量步骤，不转去解释无关的应用排行。")
+                }
             }
             PowerQuestionIntent.ATTRIBUTION -> appendLine("只在本地裁决有同窗口后台异常证据时单独解释异常对象，表述为疑似而非已证实；正常应用只保留本地排行，不逐个点评。高耗电或后台耗电较高不等同于异常；相关的本地待验证线索可以单独简短说明，但不能写成异常段落或据此建议限制。")
             PowerQuestionIntent.BATTERY_HEALTH,

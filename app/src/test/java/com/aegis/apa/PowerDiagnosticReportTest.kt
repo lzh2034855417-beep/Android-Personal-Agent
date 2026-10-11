@@ -22,6 +22,16 @@ import org.junit.Test
 import java.time.Instant
 
 class PowerDiagnosticReportTest {
+    @Test fun validWindowReportsRateButDoesNotClaimComparisonBaseline() {
+        val snapshot = snapshotWithCandidates(emptyList()).copy(system = SystemPowerEvidence(
+            batteryDrainWindow = BatteryDrainWindowEvidence(21 * 3_600_000L, 4374.0, 962.0, true, 1006.0)))
+        val zh = PowerDiagnosticReportBuilder.build(snapshot)
+        val en = PowerDiagnosticReportBuilder.build(snapshot, language = AppLanguage.EN)
+        assertTrue(zh.contains("没有相近使用条件的对照，不能仅凭这个速率判断耗电快慢"))
+        assertTrue(en.contains("Without a comparison under similar usage conditions"))
+        assertTrue(zh.contains("962.0–1006.0"))
+        assertFalse(zh.contains("结论：不快"))
+    }
     @Test
     fun largeSharedUidStaysCompactAndKeepsRuntimeAndStateTimeLimits() {
         val packages = (1..60).map { "com.example.component$it" }

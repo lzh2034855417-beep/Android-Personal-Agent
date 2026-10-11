@@ -42,6 +42,7 @@ object PowerDiagnosticReportBuilder {
                 appendLine("在电池上运行：${formatDuration(window.durationMillis)}")
                 appendLine("周期耗电：${formatRange(window.drainMah, window.drainUpperMah)} mAh / ${formatDecimal(window.capacityMah)} mAh")
                 appendLine("平均耗电：${formatRange(mahPerHour, upperMahPerHour)} mAh/小时（${formatRange(percentPerHour, upperPercentPerHour)}%/小时）")
+                appendLine("判断范围：${com.aegis.apa.model.DrainRateInterpretation.limitation(language)}")
                 if (window.isDrainRange) appendLine("耗电量为系统记录的区间，上下限均保留，不取中点作为精确值。")
                 if (window.durationMillis >= MIN_RUNTIME_PROJECTION_WINDOW_MILLIS && projectedHours.isFinite()) {
                     appendLine("同等使用强度预计续航：${formatRange(window.capacityMah / upperMahPerHour, projectedHours)}小时")
@@ -113,6 +114,7 @@ object PowerDiagnosticReportBuilder {
                 appendLine("Time on battery: ${formatDurationEnglish(window.durationMillis)}")
                 appendLine("Window drain: ${formatRange(window.drainMah, window.drainUpperMah)} mAh / ${formatDecimal(window.capacityMah)} mAh")
                 appendLine("Average drain: ${formatRange(mahPerHour, upperMahPerHour)} mAh/hour (${formatRange(percentPerHour, upperPercentPerHour)}%/hour)")
+                appendLine("Interpretation: ${com.aegis.apa.model.DrainRateInterpretation.limitation(AppLanguage.EN)}")
                 if (window.isDrainRange) appendLine("Drain is a system-recorded interval; keep both bounds, not an exact midpoint.")
                 val projectedHours = window.capacityMah / mahPerHour
                 if (window.durationMillis >= MIN_RUNTIME_PROJECTION_WINDOW_MILLIS && projectedHours.isFinite()) {

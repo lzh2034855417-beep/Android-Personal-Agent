@@ -7,6 +7,18 @@ import org.junit.Test
 
 /** Tests the actual model-bound prompt contract, not the quality of a live model response. */
 class FocusedAnalysisPromptTest {
+    @Test fun validRateDoesNotEstablishFastSlowOrNormalInEitherLanguage() {
+        val report = "统计周期：自上次充满后\n平均耗电：45.1–47.2 mAh/小时（1.0–1.1%/小时）"
+        val zh = buildCloudAnalysisPrompt(context, "今天耗电快不快", "Level 0", null, null, report)
+        val en = buildCloudAnalysisPrompt(context, "Is my battery drain rate normal?", "Level 0", null, null,
+            "Period: since last full charge\nAverage drain: 45.1–47.2 mAh/hour", AppLanguage.EN)
+        assertTrue(zh.contains("有效速率不等于有可比基线"))
+        assertTrue(zh.contains("不能仅凭速率判断快、慢、正常或异常"))
+        assertTrue(en.contains("A valid rate does not establish a comparable baseline"))
+        assertTrue(en.contains("fast, slow, normal or abnormal"))
+        assertTrue(zh.contains(report))
+        assertFalse(zh.contains("如果无法判断速度，围绕速率缺口给出一个测量步骤"))
+    }
     @Test fun attributionAllowsUnverifiedCluesWithoutTurningCountsIntoAnomalies() {
         val report = "com.tencent.mm: wake lock 24 min; wakeups 500; unverified"
         val zh = buildCloudAnalysisPrompt(context, "微信后台耗电怎么回事", "Level 0", null, null, report)

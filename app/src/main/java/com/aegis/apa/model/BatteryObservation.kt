@@ -175,6 +175,7 @@ object BatteryObservationReportBuilder {
         appendLine("Duration: ${durationText(result.durationMillis, AppLanguage.EN)}")
         result.dropPercent?.let { appendLine("Charge change: down $it percentage points") }
         result.drainPercentPerHour?.let { appendLine("Average drain: ${String.format(Locale.US, "%.2f", it)}%/hour") }
+        if (result.isUsableEvidence) appendLine("Interpretation: ${DrainRateInterpretation.limitation(AppLanguage.EN)}")
         result.measurementQuality?.let { appendLine("Measurement quality: ${qualityEnglish(it)}") }
         if (result.continuity == BatteryObservationContinuity.USER_CONFIRMED_AFTER_RESTORE) {
             appendLine("Continuity: APA did not remain resident; this rough result relies on your confirmation that the phone was not charged.")
@@ -192,6 +193,7 @@ object BatteryObservationReportBuilder {
         result.dropPercent?.let { appendLine("电量变化：下降 $it 个百分点") }
         result.drainPercentPerHour?.let {
             appendLine("平均掉电速度：${String.format(Locale.US, "%.2f", it)}%/小时")
+            if (result.isUsableEvidence) appendLine("判断范围：${DrainRateInterpretation.limitation(AppLanguage.ZH_CN)}")
         }
         result.measurementQuality?.let {
             appendLine("测量可靠性：${BatteryObservationAnalyzer.qualityLabel(it)}（观察越长、掉电跨度越大，整数电量误差越小）")
