@@ -362,3 +362,11 @@ After the approved branch was locally synchronized to `D:/AndroidPersonalAgent`,
 - 设置本地 `APA_K60_TEST_REPORT`，执行 `testDebugUnitTest lintDebug lintRelease assembleDebug assembleDebugAndroidTest --offline --no-daemon --console=plain` 成功：796 项 JVM 测试，0 failures/errors/skipped；原始 K60 ZIP 生产解析验收实际执行，最高单应用为小米服务框架 UID 10181、158.0 mAh，既有区间保留。原始 ZIP 未入 Git。
 - Debug/Release Lint 均 0 错误，开发及仪器 APK 构建成功。adb 未检测到连接设备，未执行真机仪器测试、在线模型或普通用户验收；vivo/iQOO 真报告仍待测试。
 - 原 0.3.1 正式包 SHA-256 再次核对不变；仅刷新独立 0.3.2 开发包，未安装或公开发布。
+
+### 0.3.2 长期数据维护：离线审核门控（2026-10-11）
+
+- 新增逐记录规范化、缺口队列及机器可读审核结果；自动扫描顶层研究 JSON，不读取 raw、不请求网络、不自动开启 App 比较。70 条：69 pending、1 excluded、0 ready/enabled，不能用研究覆盖量声称基准可用。
+- 18 项 Node 测试通过；初始门控测试先失败后实现，追加 malformed review_status、新文件扫描、无效导入保留旧文件、父级商业审核不得继承、失败审核保留产物与 Windows 换行一致性均先失败后修复。覆盖苹果/华为范围、商单/前期样机、未知条件、重复/复测、数值/日期/URL 和降亮度阻断。
+- 独立复核发现数据集级 independent_reviewed 误作逐机型声明，已补失败回归修复；生成命令 --write、产物一致性 --check 成功。采集器先审核再原子替换，导入脚本作为模块不启动采集。
+- CI 已加入离线测试与产物一致性步骤，远端尚未运行。本轮未改 Android 产品代码，未重新构建/安装 APK，未将前一轮 796 项 Android 测试当成本轮新执行结果；正式 0.3.1 保留。
+- 技术债 TD-03/TD-06 文档按当前代码更正：CI、Job 生命周期及有界并发排空已实现，但远端 CI 与 Root 真机验收仍保留，不能只靠旧待办描述重复改代码。

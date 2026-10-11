@@ -1,4 +1,19 @@
 const fs = require('node:fs');
+const path = require('node:path');
+const {randomUUID} = require('node:crypto');
+const {auditDatasets} = require('./reference-audit.cjs');
+function saveResearchResult(result, destination) {
+  const audit = auditDatasets([{file:path.basename(destination),data:result}]);
+  if (audit.errors.length) throw Error('Reference validation failed: ' + JSON.stringify(audit.errors));
+  fs.mkdirSync(path.dirname(destination), {recursive:true});
+  const temporary = destination + '.tmp-' + randomUUID();
+  try {
+    fs.writeFileSync(temporary, JSON.stringify(result,null,2)+'\n', {flag:'wx'});
+    fs.renameSync(temporary,destination);
+  } finally {
+    if (fs.existsSync(temporary)) fs.unlinkSync(temporary);
+  }
+}
 async function main() {
   const js = fs.readFileSync('docs/reference-research/raw/socpk-research.js', 'utf8');
   const encoded = js.match(/Wm="data:application\/wasm;base64,([^"]+)"/)[1];
@@ -37,12 +52,12 @@ async function main() {
       disclosure_evidence_url:'https://www.bilibili.com/list/25876945?bvid=BV1LR336sEFX&oid=116981621589924',
       scope:'that_video_only_not_automatically_all_current_chart_records'},
     status:'research_only_methods_pending', records:rows};
-  fs.mkdirSync('docs/reference-research', {recursive:true});
-  fs.writeFileSync('docs/reference-research/geekerwan-5.0-sample.json', JSON.stringify(result,null,2)+'\n');
   if (new Set(rows.map(row => row.id)).size !== rows.length) throw Error('Duplicate source ID');
+  saveResearchResult(result,'docs/reference-research/geekerwan-5.0-sample.json');
   console.log(JSON.stringify({sourceRecords:page.series.length, savedSamples:rows.length,
     uniqueModels:new Set(rows.map(row=>row.brand+' '+row.model)).size,
     brands:new Set(rows.map(row=>row.brand)).size,
     k60Present:page.series.some(row=>/K60/.test(row.name))}));
 }
-main().catch(error=>{ console.error(error.message); process.exitCode=1; });
+module.exports = {saveResearchResult};
+if (require.main === module) main().catch(error=>{ console.error(error.message); process.exitCode=1; });

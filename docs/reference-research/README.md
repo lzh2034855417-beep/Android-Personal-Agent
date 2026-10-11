@@ -46,4 +46,18 @@
 
 ## 本地复核
 
+### 持续维护与质量检查
+
+运行 `node --test scripts/reference-audit.test.cjs` 验证数据边界；运行 `node scripts/reference-audit.cjs --write` 重新生成 [逐机型待审清单](REVIEW_QUEUE.md) 和机器可读 `audit.json`；运行 `node scripts/reference-audit.cjs --check` 检查产物是否与原始整理记录一致。全部离线，不读取 raw 报告、不发 API 请求，也不接入 App 诊断。
+
+工具自动检查本目录所有顶层 JSON，排除生成的 `audit.json`；新研究数据无需修改固定文件列表。语法损坏、重复来源 ID、同来源同系统同方法的重复记录、非法数值/百分比、日期、来源 URL、比较开关类型，以及待审数据意外启用比较会返回失败。失败的采集不会覆盖旧文件；审核错误不会覆盖旧审核产物。CI 已配置工具测试和产物一致性检查，远端实际运行仍待验收。
+
+`pending` 表示条件或审核未齐；`excluded` 表示范围、商业内容或非零售样本已排除；`ready` 仅表示人工审核声明与必需元数据齐全，不证明内容真实、实验公平或与某次用户观察可比，更不会自动开启比较。即使 ready 的混合测试，也只能作为同方法混合场景候选，不能转成视频/待机基线，更不能指控某应用异常。
+
+逐记录完整性要求：作者和来源链接、独立机型/系统、方法版本与场景、实际测试日期、亮度/网络/环境温度/分辨率刷新率、逐机型证据。出版和采集日期不能替代测试日期；记录明确的 null 覆盖批次默认条件。测试中降亮度保留为阻断缺口，不能用初始亮度冒充全程条件。
+
+人工完成核对后，逐记录才可以声明 `review_status=approved`、`sample_status=verified_retail` 及对应 `sample_evidence_url`、`sponsorship_status=independent_reviewed` 及对应 `sponsorship_evidence_url`。这些是维护者的审核声明，脚本只检查完整性；不得只因字段填满就填写 approved。批次/视频级成功商业审核不会向下继承；明确 `brand_commissioned`、`sponsored`、`advertisement` 或前期测试样机保持排除。苹果与华为继续拦截，荣耀独立保留。
+
+当前生成结果：70 条研究记录、69 待审、1 排除、0 ready、0 开启比较。后续优先核对正在测试的 K60 Pro、vivo/iQOO 的方法与条件；再按相同方法分批补证据。数据完整后，仍需单独验证场景匹配与比较措辞，不能直接用平均混合续航判“今天快/慢”。
+
 在仓库根目录运行 `node scripts/collect-geekerwan-reference.cjs`。脚本只读本地 raw 文件，通过官网前端公开使用的无导入 WASM 编解码模块还原标量图表值；检查数据版本、标量类型、有限正数，不执行网页 JavaScript，不请求登录或管理接口。没有 raw 文件时需先按来源下载，脚本不会伪造样本。
