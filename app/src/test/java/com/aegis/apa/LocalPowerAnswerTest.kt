@@ -54,7 +54,7 @@ class LocalPowerAnswerTest {
         PowerDiagnosticSnapshot(Instant.EPOCH, 10, emptyMap(), apps, SystemPowerEvidence(batteryDrainWindow = window),
             emptyList(), localVerdict = verdict)
 
-    @Test fun k60RateAnswerIsBriefAndDoesNotPromoteProjection() {
+    @Test fun k60RateAnswerPreservesEvidenceAndDoesNotPromoteProjection() {
         val result = LocalPowerAnswerBuilder.build(snapshot(), "今天耗电快不快", AppLanguage.ZH_CN)
         assertTrue(result.contains("45.1–47.2"))
         assertTrue(result.contains("1.0–1.1"))
@@ -63,7 +63,6 @@ class LocalPowerAnswerTest {
         assertFalse(result.contains("96.9"))
         assertFalse(result.contains("Top 5"))
         assertFalse(result.contains("不快"))
-        assertTrue(result.length < 300)
     }
     @Test fun explicitlyAskedRuntimeRemainsAFullBatteryProjection() {
         val result = LocalPowerAnswerBuilder.build(snapshot(), "预计续航多久", AppLanguage.ZH_CN)
