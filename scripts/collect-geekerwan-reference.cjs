@@ -9,8 +9,10 @@ async function main() {
   const data = JSON.parse(fs.readFileSync('docs/reference-research/raw/socpk-battery-data-research.json', 'utf8'));
   if (page.dataVersion !== data.dataVersion) throw Error('Version mismatch');
   const lookup = new Map(data.series.map(row => [row.id, row.p]));
+  const excludedBrands = new Set(['苹果', '华为']);
   const rows = [];
   for (const row of page.series) {
+    if (excludedBrands.has(row.group)) continue;
     const bytes = Buffer.from(lookup.get(row.id), 'base64');
     if (bytes.length > codec.inputCap()) throw Error('Oversized chart value');
     new Uint8Array(codec.memory.buffer, codec.inputPtr(), bytes.length).set(bytes);
@@ -27,6 +29,7 @@ async function main() {
     chart_data_url:'https://socpk.com/api/pages/battery-life-5-0/data',
     retrieved_at:fs.statSync('docs/reference-research/raw/socpk-battery-page-research.json').mtime.toISOString(),
     normalized_at:new Date().toISOString(), source_data_version:page.dataVersion,
+    excluded_brands:[...excludedBrands], exclusion_reason:'outside_current_APA_Android_report_scope',
     test_date:null, brightness_nits:null, network:null, ambient_temperature_c:null,
     sponsorship_status:'not_verified_per_record',
     related_method_video:{url:'https://www.bilibili.com/video/BV1LR336sEFX/',

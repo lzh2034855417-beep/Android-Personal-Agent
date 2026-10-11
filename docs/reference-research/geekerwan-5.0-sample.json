@@ -4,8 +4,13 @@
   "metadata_url": "https://socpk.com/api/pages/battery-life-5-0",
   "chart_data_url": "https://socpk.com/api/pages/battery-life-5-0/data",
   "retrieved_at": "2026-10-11T06:04:52.136Z",
-  "normalized_at": "2026-10-11T06:43:41.973Z",
+  "normalized_at": "2026-10-11T07:34:45.110Z",
   "source_data_version": "7ddf4f90e2c1",
+  "excluded_brands": [
+    "苹果",
+    "华为"
+  ],
+  "exclusion_reason": "outside_current_APA_Android_report_scope",
   "test_date": null,
   "brightness_nits": null,
   "network": null,
@@ -185,28 +190,6 @@
       "comparison_enabled": false
     },
     {
-      "id": 14305,
-      "brand": "华为",
-      "model": "Nova 16",
-      "system_version": "HarmonyOS 6.1.0.130",
-      "runtime_minutes": 600.0000442598155,
-      "rated_energy_wh": 25.98,
-      "evidence_url": "https://www.bilibili.com/video/BV1pr336PEth/",
-      "scenario": "mixed_test_5.0",
-      "comparison_enabled": false
-    },
-    {
-      "id": 14306,
-      "brand": "华为",
-      "model": "Nova 16 Pro",
-      "system_version": "HarmonyOS 6.1.0.130",
-      "runtime_minutes": 596.0000026780497,
-      "rated_energy_wh": 25.98,
-      "evidence_url": "https://www.bilibili.com/video/BV16GgX63EeA/",
-      "scenario": "mixed_test_5.0",
-      "comparison_enabled": false
-    },
-    {
       "id": 14307,
       "brand": "iQOO",
       "model": "15 Ultra",
@@ -262,17 +245,6 @@
       "comparison_enabled": false
     },
     {
-      "id": 14312,
-      "brand": "华为",
-      "model": "Pura 90 Pro",
-      "system_version": "HarmonyOS 6.1.0.125",
-      "runtime_minutes": 576.0000450551194,
-      "rated_energy_wh": 22.35,
-      "evidence_url": "https://www.bilibili.com/video/BV1Rj336nECc/",
-      "scenario": "mixed_test_5.0",
-      "comparison_enabled": false
-    },
-    {
       "id": 14313,
       "brand": "红米",
       "model": "K80 至尊版",
@@ -291,17 +263,6 @@
       "runtime_minutes": 570.0000227930833,
       "rated_energy_wh": 27.51,
       "evidence_url": "https://www.bilibili.com/video/BV1fUgU6FELN/",
-      "scenario": "mixed_test_5.0",
-      "comparison_enabled": false
-    },
-    {
-      "id": 14315,
-      "brand": "华为",
-      "model": "Nova 15 Pro",
-      "system_version": "HarmonyOS 6.1.0.125",
-      "runtime_minutes": 568.0000271011072,
-      "rated_energy_wh": 24.21,
-      "evidence_url": "https://www.bilibili.com/video/BV1Hr336PEd6/",
       "scenario": "mixed_test_5.0",
       "comparison_enabled": false
     },
@@ -361,17 +322,6 @@
       "comparison_enabled": false
     },
     {
-      "id": 14321,
-      "brand": "华为",
-      "model": "Pura 90 Pro Max",
-      "system_version": "HarmonyOS 6.1.0.125",
-      "runtime_minutes": 551.9999937523572,
-      "rated_energy_wh": 22.35,
-      "evidence_url": "https://www.bilibili.com/video/BV1Yn336UEWx/",
-      "scenario": "mixed_test_5.0",
-      "comparison_enabled": false
-    },
-    {
       "id": 14322,
       "brand": "荣耀",
       "model": "Magic8",
@@ -394,17 +344,6 @@
       "comparison_enabled": false
     },
     {
-      "id": 14324,
-      "brand": "华为",
-      "model": "Pura 90",
-      "system_version": "HarmonyOS 6.1.0.125",
-      "runtime_minutes": 542.0000223238033,
-      "rated_energy_wh": 24.21,
-      "evidence_url": "https://www.bilibili.com/video/BV1qQ3364Ehm/",
-      "scenario": "mixed_test_5.0",
-      "comparison_enabled": false
-    },
-    {
       "id": 14325,
       "brand": "vivo",
       "model": "X300s",
@@ -423,17 +362,6 @@
       "runtime_minutes": 535.9999921030958,
       "rated_energy_wh": 27.64,
       "evidence_url": "https://www.bilibili.com/video/BV1yu376nEim/",
-      "scenario": "mixed_test_5.0",
-      "comparison_enabled": false
-    },
-    {
-      "id": 14327,
-      "brand": "苹果",
-      "model": "iPhone 17 Pro Max",
-      "system_version": "iOS 26.5 RC",
-      "runtime_minutes": 533.9999759430459,
-      "rated_energy_wh": 18.75,
-      "evidence_url": "https://www.bilibili.com/video/BV1AMga6WE6u/",
       "scenario": "mixed_test_5.0",
       "comparison_enabled": false
     },
@@ -493,17 +421,6 @@
       "comparison_enabled": false
     },
     {
-      "id": 14333,
-      "brand": "华为",
-      "model": "Mate 80",
-      "system_version": "HarmonyOS 6.1.0.125",
-      "runtime_minutes": 511.99998702425967,
-      "rated_energy_wh": 21.36,
-      "evidence_url": "https://www.bilibili.com/video/BV1CMga6WEDJ/",
-      "scenario": "mixed_test_5.0",
-      "comparison_enabled": false
-    },
-    {
       "id": 14334,
       "brand": "一加",
       "model": "Ace5 至尊版",
@@ -544,39 +461,6 @@
       "runtime_minutes": 499.0000163934096,
       "rated_energy_wh": 25.9,
       "evidence_url": "https://www.bilibili.com/video/BV1Xn336mEta/",
-      "scenario": "mixed_test_5.0",
-      "comparison_enabled": false
-    },
-    {
-      "id": 14338,
-      "brand": "华为",
-      "model": "Mate 70 Pro+",
-      "system_version": "HarmonyOS 6.1.0.117",
-      "runtime_minutes": 496.0000135207293,
-      "rated_energy_wh": 21.34,
-      "evidence_url": "https://www.bilibili.com/video/BV1Gw3G6SEzg/",
-      "scenario": "mixed_test_5.0",
-      "comparison_enabled": false
-    },
-    {
-      "id": 14339,
-      "brand": "华为",
-      "model": "Mate 80 Pro",
-      "system_version": "HarmonyOS 6.1.0.125",
-      "runtime_minutes": 494.0000052915638,
-      "rated_energy_wh": 21.36,
-      "evidence_url": "https://www.bilibili.com/video/BV1Xw3G6SE2F/",
-      "scenario": "mixed_test_5.0",
-      "comparison_enabled": false
-    },
-    {
-      "id": 14340,
-      "brand": "华为",
-      "model": "Mate 80 Pro Max",
-      "system_version": "HarmonyOS 6.1.0.125",
-      "runtime_minutes": 494.00002175499776,
-      "rated_energy_wh": 22.31,
-      "evidence_url": "https://www.bilibili.com/video/BV1TV3G6GErp/",
       "scenario": "mixed_test_5.0",
       "comparison_enabled": false
     },
@@ -702,17 +586,6 @@
       "comparison_enabled": false
     },
     {
-      "id": 14352,
-      "brand": "苹果",
-      "model": "iPhone 17 Pro",
-      "system_version": "iOS 26.5 RC",
-      "runtime_minutes": 438.9999452041505,
-      "rated_energy_wh": 15.53,
-      "evidence_url": "https://www.bilibili.com/video/BV1U3gb69EvL/",
-      "scenario": "mixed_test_5.0",
-      "comparison_enabled": false
-    },
-    {
       "id": 14353,
       "brand": "三星",
       "model": "S26 Ultra",
@@ -731,17 +604,6 @@
       "runtime_minutes": 434.00001342127376,
       "rated_energy_wh": 22.35,
       "evidence_url": "https://www.bilibili.com/video/BV1qg336sEHb/",
-      "scenario": "mixed_test_5.0",
-      "comparison_enabled": false
-    },
-    {
-      "id": 14355,
-      "brand": "苹果",
-      "model": "iPhone 16 Pro Max",
-      "system_version": "iOS 26.5",
-      "runtime_minutes": 423.0000108517177,
-      "rated_energy_wh": 18.17,
-      "evidence_url": "https://www.bilibili.com/video/BV1U3gb69EG5/?spm_id_from=333.1387.upload.video_card.click",
       "scenario": "mixed_test_5.0",
       "comparison_enabled": false
     },
@@ -779,39 +641,6 @@
       "comparison_enabled": false
     },
     {
-      "id": 14359,
-      "brand": "苹果",
-      "model": "iPhone 15 Pro Max",
-      "system_version": "iOS 26.5",
-      "runtime_minutes": 396.00001877387973,
-      "rated_energy_wh": 17.11,
-      "evidence_url": "https://www.bilibili.com/video/BV1cCgU6eEqs/",
-      "scenario": "mixed_test_5.0",
-      "comparison_enabled": false
-    },
-    {
-      "id": 14360,
-      "brand": "苹果",
-      "model": "iPhone 17",
-      "system_version": "iOS 26.5 RC",
-      "runtime_minutes": 385.0000091182736,
-      "rated_energy_wh": 14.35,
-      "evidence_url": "https://www.bilibili.com/video/BV1f2gU6hEYw/",
-      "scenario": "mixed_test_5.0",
-      "comparison_enabled": false
-    },
-    {
-      "id": 14361,
-      "brand": "华为",
-      "model": "Mate 60 Pro",
-      "system_version": "HarmonyOS 6.1.0.117",
-      "runtime_minutes": 356.0000301821261,
-      "rated_energy_wh": 19.15,
-      "evidence_url": "https://www.bilibili.com/video/BV1Yw3G6SEGV/",
-      "scenario": "mixed_test_5.0",
-      "comparison_enabled": false
-    },
-    {
       "id": 14362,
       "brand": "三星",
       "model": "S25 Edge",
@@ -830,72 +659,6 @@
       "runtime_minutes": 351.00002193820177,
       "rated_energy_wh": 19.76,
       "evidence_url": "https://www.bilibili.com/video/BV1pz336vEqd/",
-      "scenario": "mixed_test_5.0",
-      "comparison_enabled": false
-    },
-    {
-      "id": 14364,
-      "brand": "苹果",
-      "model": "iPhone 16",
-      "system_version": "iOS 26.5",
-      "runtime_minutes": 341.99998176225245,
-      "rated_energy_wh": 13.84,
-      "evidence_url": "https://www.bilibili.com/video/BV1cCgU6eErz/",
-      "scenario": "mixed_test_5.0",
-      "comparison_enabled": false
-    },
-    {
-      "id": 14365,
-      "brand": "苹果",
-      "model": "iPhone 16 Pro",
-      "system_version": "iOS 26.5",
-      "runtime_minutes": 332.9999969198469,
-      "rated_energy_wh": 13.94,
-      "evidence_url": "https://www.bilibili.com/video/BV1U3gb69EZY/",
-      "scenario": "mixed_test_5.0",
-      "comparison_enabled": false
-    },
-    {
-      "id": 14366,
-      "brand": "苹果",
-      "model": "iPhone Air",
-      "system_version": "iOS 26.5.2",
-      "runtime_minutes": 330.9999783154052,
-      "rated_energy_wh": 12.26,
-      "evidence_url": "https://www.bilibili.com/video/BV1mYgt6SEAc/",
-      "scenario": "mixed_test_5.0",
-      "comparison_enabled": false
-    },
-    {
-      "id": 14367,
-      "brand": "苹果",
-      "model": "iPhone 15 Pro",
-      "system_version": "iOS 26.5 RC",
-      "runtime_minutes": 300.00002096152997,
-      "rated_energy_wh": 12.7,
-      "evidence_url": "https://www.bilibili.com/video/BV1KSKa6DEsD/",
-      "scenario": "mixed_test_5.0",
-      "comparison_enabled": false
-    },
-    {
-      "id": 14368,
-      "brand": "苹果",
-      "model": "iPhone 18 Pro",
-      "system_version": "iOS 27.0",
-      "runtime_minutes": 470.00001483620497,
-      "rated_energy_wh": null,
-      "evidence_url": "https://www.bilibili.com/video/BV1yye26tE7s/",
-      "scenario": "mixed_test_5.0",
-      "comparison_enabled": false
-    },
-    {
-      "id": 14369,
-      "brand": "苹果",
-      "model": "iPhone 18 Pro Max",
-      "system_version": "iOS 27.0",
-      "runtime_minutes": 636.9999937422991,
-      "rated_energy_wh": null,
-      "evidence_url": "https://www.bilibili.com/video/BV1BkeS64EHS/",
       "scenario": "mixed_test_5.0",
       "comparison_enabled": false
     }

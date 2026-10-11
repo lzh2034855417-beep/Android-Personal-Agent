@@ -1,0 +1,83 @@
+{
+  "source": "小白测评",
+  "collected_date": "2026-10-11",
+  "method_version": "小白数据库3.0",
+  "status": "research_only_commercial_review_pending",
+  "records": [
+    {
+      "brand": "小米", "model": "小米 13",
+      "source_url": "https://www.sohu.com/a/616935590_359616",
+      "publication_date": "2022-12-13", "test_date": null,
+      "system_version": "MIUI 14.0.4(TMCCNXM)",
+      "battery_capacity_mah": 4500,
+      "resolution_refresh_setting": "1080P+120Hz",
+      "brightness_nits": 350, "ambient_temperature_c": 25,
+      "temperature_tolerance_c": 0.5, "volume_percent": 50,
+      "power_mode": "performance", "network": null,
+      "remaining_percent_after_3h_mixed": 64,
+      "remaining_percent_after_5h_heavy": 12,
+      "runtime_minutes_until_shutdown": 377,
+      "sponsorship_status": "not_disclosed_in_article", "comparison_enabled": false
+    },
+    {
+      "brand": "小米", "model": "小米 13 Pro",
+      "source_url": "https://www.sohu.com/a/616935590_359616",
+      "publication_date": "2022-12-13", "test_date": null,
+      "system_version": "MIUI 14.0.4(TMBCNXM)",
+      "battery_capacity_mah": 4820,
+      "resolution_refresh_setting": "2K+120Hz",
+      "brightness_nits": 350, "ambient_temperature_c": 25,
+      "temperature_tolerance_c": 0.5, "volume_percent": 50,
+      "power_mode": "performance", "network": null,
+      "remaining_percent_after_3h_mixed": 60,
+      "remaining_percent_after_5h_heavy": 11,
+      "runtime_minutes_until_shutdown": 362,
+      "sponsorship_status": "not_disclosed_in_article", "comparison_enabled": false
+    },
+    {
+      "brand": "OPPO", "model": "OPPO Find X6 Pro",
+      "source_url": "https://www.sohu.com/a/659083661_359616",
+      "publication_date": "2023-03-25", "test_date": null,
+      "system_version": "ColorOS13.1 PGEM10-13.1.0.114(CN01)",
+      "battery_capacity_mah": 5000,
+      "resolution_refresh_setting": "2K+120Hz LTPO",
+      "brightness_nits": 350, "ambient_temperature_c": 25,
+      "temperature_tolerance_c": 0.5, "volume_percent": 50, "network": null,
+      "remaining_percent_after_3h_light": 59,
+      "remaining_percent_after_5h_heavy": 3,
+      "runtime_minutes_until_shutdown": 325,
+      "sponsorship_status": "not_disclosed_in_article", "comparison_enabled": false
+    },
+    {
+      "brand": "iQOO", "model": "iQOO Neo7 竞速版",
+      "source_url": "https://www.sohu.com/a/626465546_359616",
+      "publication_date": "2023-01-07", "test_date": null,
+      "system_version": "PD2232D-A-13.0.8.7.W10.V000L1",
+      "brightness_nits": 350, "ambient_temperature_c": 25,
+      "temperature_tolerance_c": 0.5, "volume_percent": 50, "network": null,
+      "remaining_percent_after_3h_mixed": 67,
+      "remaining_percent_after_5h_heavy": 12,
+      "runtime_minutes_until_shutdown": 373,
+      "observed_brightness_reduction": true,
+      "review_note": "Brightness was reduced during testing; initial 350 nit setting was not necessarily maintained.",
+      "sponsorship_status": "not_disclosed_in_article", "comparison_enabled": false
+    },
+    {
+      "brand": "Realme", "model": "真我 GT Neo5 (5000mAh版本)",
+      "source_url": "https://finance.sina.cn/2023-02-11/detail-imyfiuyh5885533.d.html",
+      "publication_date": "2023-02-11", "test_date": null,
+      "system_version": "realme UI 4.0 RMX3706-11-A.17",
+      "battery_capacity_mah": 5000,
+      "resolution_refresh_setting": "1080P+144Hz",
+      "brightness_nits": 350, "ambient_temperature_c": 25,
+      "temperature_tolerance_c": 0.5, "volume_percent": 50, "network": null,
+      "remaining_percent_after_3h_mixed": 62,
+      "remaining_percent_after_5h_heavy": 9,
+      "runtime_minutes_until_shutdown": 354,
+      "observed_brightness_reduction": true,
+      "brightness_reduction_nits_range": [60, 100],
+      "review_note": "Do not merge with the 4600mAh charging test in the same article.",
+      "sponsorship_status": "not_disclosed_in_article", "comparison_enabled": false
+    }
+  ]
+}
