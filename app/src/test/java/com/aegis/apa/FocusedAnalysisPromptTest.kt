@@ -7,6 +7,12 @@ import org.junit.Test
 
 /** Tests the actual model-bound prompt contract, not the quality of a live model response. */
 class FocusedAnalysisPromptTest {
+    @Test fun highestConsumptionRequestIsNotReplacedWithAnomalyDiagnosis() {
+        val zh = buildCloudAnalysisPrompt(context, "哪个最费电", "Level 0", null, null, "报告已有排行")
+        val en = buildCloudAnalysisPrompt(context, "Which app uses the most battery?", "Level 0", null, null, "Ranking available", AppLanguage.EN)
+        assertTrue(zh.contains("先回答耗电总量"))
+        assertTrue(en.contains("answer consumption first"))
+    }
     @Test fun conciseAnswerUsesNaturalProseWithoutErasingUnknownsOrWarnings() {
         for (language in AppLanguage.entries) {
             val prompt = buildCloudAnalysisPrompt(context, "哪个应用后台耗电", "Level 0", null, null, "统计口径待核对", language)

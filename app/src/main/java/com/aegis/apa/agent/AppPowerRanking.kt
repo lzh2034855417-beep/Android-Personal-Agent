@@ -6,9 +6,8 @@ import com.aegis.apa.model.AppPowerEvidence
 import java.util.Locale
 
 object AppPowerRanking {
-    fun build(snapshot: PowerDiagnosticSnapshot, language: AppLanguage): String {
-        val english = language == AppLanguage.EN
-        val measured = snapshot.apps.filter {
+    internal fun measuredRows(snapshot: PowerDiagnosticSnapshot): List<AppPowerEvidence> {
+        return snapshot.apps.filter {
             it.estimatedPowerMah?.let { value -> value.isFinite() && value > 0 } == true
         }.withIndex().groupBy { indexed ->
             val app = indexed.value
@@ -25,8 +24,18 @@ object AppPowerRanking {
                 )
             }.sortedWith(compareByDescending<AppPowerEvidence> { it.estimatedPowerMah }
                 .thenBy { it.uid ?: Int.MAX_VALUE }.thenBy { it.packageNames.joinToString() })
-        fun isGroup(app: AppPowerEvidence) = app.sharedUid || app.packageNames.size != 1 ||
-            (app.uid != null && app.uid < 10_000)
+    }
+
+    internal fun isGroup(app: AppPowerEvidence) = app.sharedUid || app.packageNames.size != 1 ||
+        (app.uid != null && app.uid < 10_000)
+
+    internal fun comparableApps(snapshot: PowerDiagnosticSnapshot) = measuredRows(snapshot).filter {
+        !isGroup(it) && PowerEvidenceConsistency.issue(it, snapshot.system.batteryDrainWindow) == null
+    }
+
+    fun build(snapshot: PowerDiagnosticSnapshot, language: AppLanguage): String {
+        val english = language == AppLanguage.EN
+        val measured = measuredRows(snapshot)
         val conflicting = measured.filter { PowerEvidenceConsistency.issue(it, snapshot.system.batteryDrainWindow) != null }
         val comparable = measured.filterNot { it in conflicting }
         val apps = comparable.filterNot(::isGroup).take(5)

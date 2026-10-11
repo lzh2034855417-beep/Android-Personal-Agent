@@ -354,3 +354,11 @@ After the approved branch was locally synchronized to `D:/AndroidPersonalAgent`,
 - 最终命令：`testDebugUnitTest lintDebug lintRelease assembleDebug assembleDebugAndroidTest --offline --no-daemon --console=plain`，设置本地 `APA_K60_TEST_REPORT` 后成功。791 项 JVM 测试，0 failures/errors/skipped；原始 K60 ZIP 的生产解析与短答案验收实际执行通过（6.13 秒），保留 962–1006 mAh、45.1–47.2 mAh/小时及 1.0–1.1%/小时。原始 ZIP 未入 Git。
 - Debug/Release Lint 均 0 错误，开发 APK 与仪器 APK 构建成功；独立代码审查通过。未运行真机仪器测试或真实在线模型，普通用户理解与 vivo/iQOO 样本验收待完成。
 - 0.3.1 原正式 APK 哈希仍为 `676C10DB59EDCBCD0668BFF5DCDCCC55795101D4D51BFB9AFE63C180274F9E03`，未改动、安装或发布；开发包另存 `APA-v0.3.2-dev-debug.apk`。
+
+### 0.3.2 实用性补充：耗电最多与异常分开（2026-10-11）
+
+- 本地与在线提示先回答可归属到单个应用的耗电总量及 UID，再解释异常证据边界；共享系统组、冲突项独立处理，分身不合并，并列最高明确说明。保留已有风险提示。
+- 新增回归先失败后修复；独立审查发现“消耗最多内存”误入耗电分析、组合问题漏答耗电总量，两项均补充反例修复并复核通过。
+- 设置本地 `APA_K60_TEST_REPORT`，执行 `testDebugUnitTest lintDebug lintRelease assembleDebug assembleDebugAndroidTest --offline --no-daemon --console=plain` 成功：796 项 JVM 测试，0 failures/errors/skipped；原始 K60 ZIP 生产解析验收实际执行，最高单应用为小米服务框架 UID 10181、158.0 mAh，既有区间保留。原始 ZIP 未入 Git。
+- Debug/Release Lint 均 0 错误，开发及仪器 APK 构建成功。adb 未检测到连接设备，未执行真机仪器测试、在线模型或普通用户验收；vivo/iQOO 真报告仍待测试。
+- 原 0.3.1 正式包 SHA-256 再次核对不变；仅刷新独立 0.3.2 开发包，未安装或公开发布。

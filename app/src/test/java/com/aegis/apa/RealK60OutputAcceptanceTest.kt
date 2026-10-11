@@ -36,6 +36,12 @@ class RealK60OutputAcceptanceTest {
             assertTrue(answer.contains("1.0–1.1"))
             assertFalse(answer.contains("92.7–96.9"))
             assertTrue(attachment.contains(answer))
+            val consumption = LocalPowerAnswerBuilder.build(snapshot,
+                if (language == AppLanguage.EN) "Which app uses the most battery?" else "哪个应用最费电", language)
+            assertTrue(consumption.contains("158.0 mAh"))
+            assertTrue(consumption.contains("10181"))
+            assertFalse(consumption.contains("冻结"))
+            assertFalse(consumption.contains("freeze", ignoreCase = true))
         }
     }
 }

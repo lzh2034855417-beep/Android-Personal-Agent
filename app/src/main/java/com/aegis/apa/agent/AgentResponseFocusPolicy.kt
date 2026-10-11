@@ -42,6 +42,11 @@ internal object AgentResponseFocusPolicy {
                 }
                 PowerQuestionIntent.ATTRIBUTION -> {
                     appendLine(if (english) {
+                        "For a highest-consumption question, answer consumption first using the attached app-level estimates and UID, then distinguish it from supported anomalies. Keep ties, shared groups and measurement conflicts separate. Do not substitute an inability to diagnose abnormal background behavior for the requested consumption result."
+                    } else {
+                        "用户问哪个最费电或耗电最多时，先回答耗电总量，引用已附报告可归属到单个应用的估算与 UID，再区分是否有异常证据；并列、共享组和口径冲突分别处理。不能用无法确认后台异常替代耗电结果。"
+                    })
+                    appendLine(if (english) {
                         "When relevant to the user's app question, retain one locally recorded unverified clue even if no anomaly is supported: name the app, metric and known window, then say it needs verification. Do not convert cumulative counts into a rate for this drain window or combine them with battery-window evidence to assert causation. A missing signal is unknown, not zero or proof of normal behavior. Do not assume a mounted module causes abnormal drain; compare matched windows before drawing a conclusion."
                     } else {
                         "回答应用后台归因时，即使没有异常，也可简短保留一项与问题相关的本地待验证线索：应用、指标、已知窗口，并明确尚待验证。不得把累计次数换算成本周期频率，不得与耗电窗口混合来证明因果。缺失指标是未知，不是零或正常证明；模块挂载不预设异常，须用可比窗口验证。"

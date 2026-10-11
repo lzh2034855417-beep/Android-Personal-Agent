@@ -25,6 +25,7 @@ object LocalPowerAnswerBuilder {
         }
         val window = snapshot.system.batteryDrainWindow?.takeIf(::validWindow)
         val isRate = intent == PowerQuestionIntent.DRAIN_RATE || (intent == PowerQuestionIntent.OTHER && asksRuntime(question))
+        val asksConsumption = PowerAnalysisPreflight.asksConsumptionRanking(question)
         val parts = mutableListOf<String>()
         if (isRate) {
             if (window == null) {
@@ -40,6 +41,28 @@ object LocalPowerAnswerBuilder {
                 else if (window.durationMillis < MIN_PROJECTION_MS) parts += text(
                     "统计不足 2 小时，只能参考这段时间的速率，不外推完整续航。",
                     "The window is under 2 hours; use only this measured rate, without projecting full runtime.")
+            }
+        } else if (asksConsumption) {
+            val apps = AppPowerRanking.comparableApps(snapshot)
+            val highest = apps.firstOrNull()?.estimatedPowerMah
+            if (highest == null) {
+                parts += text("暂无可归属到单个应用的有效耗电估算，不能选出最费电应用；共享／系统组不能拆给单个应用。",
+                    "No usable app-level consumption estimate identifies a winner; shared/system groups cannot be split into apps.")
+            } else {
+                val tied = apps.takeWhile { it.estimatedPowerMah == highest }
+                val names = tied.take(3).joinToString(text("、", ", ")) {
+                    "${it.displayNames.firstOrNull() ?: it.packageNames.first()} (UID ${it.uid ?: "?"})"
+                }
+                val suffix = if (tied.size > 3) text("等 ${tied.size} 项", " and ${tied.size - 3} others") else ""
+                parts += if (tied.size > 1) text("这份报告中，可归属到单个应用的估算耗电并列最多的是 $names$suffix，各 ${decimal(highest)} mAh。",
+                    "In this report, $names$suffix tie for the highest app-level estimated consumption, at ${decimal(highest)} mAh each.")
+                else text("这份报告中，可归属到单个应用的估算耗电最多的是 $names：${decimal(highest)} mAh。",
+                    "In this report, $names has the highest app-level estimated consumption: ${decimal(highest)} mAh.")
+                parts += if (window != null) text("统计是自上次充满后累计电池运行 ${duration(window.durationMillis, en)}，不是今天全天。",
+                    "The window is since the last full charge, with ${duration(window.durationMillis, en)} on battery; not today's full day.")
+                else text("报告窗口未确认，不能把这些估算当成今天的耗电。", "The report window is unconfirmed; these estimates cannot represent today's usage.")
+                parts += text("耗电最多不等于异常；共享／系统组和统计口径冲突项另列，不拆给某个应用。",
+                    "Highest consumption does not prove an anomaly; shared/system groups and conflicting estimates are listed separately, not assigned to an app.")
             }
         } else if (intent == PowerQuestionIntent.ATTRIBUTION) {
             val candidates = snapshot.localVerdict?.backgroundSuspects.orEmpty()
@@ -65,7 +88,7 @@ object LocalPowerAnswerBuilder {
             text("；这些估算不能用于认定应用异常${if (conflicts.size > 1) "，另有 ${conflicts.size - 1} 项冲突见详情" else ""}。",
                 "; these estimates cannot establish an app anomaly${if (conflicts.size > 1) "; ${conflicts.size - 1} more conflicts are in details" else ""}.")
         // A rate question still retains an existing risk warning without turning it into attribution.
-        if (isRate && snapshot.localVerdict?.backgroundSuspects?.isNotEmpty() == true) parts += text(
+        if ((isRate || asksConsumption) && snapshot.localVerdict?.backgroundSuspects?.isNotEmpty() == true) parts += text(
             "报告还列有待核查的后台风险，见详情；它们尚不是已确认的耗电原因。",
             "The report also contains background risks to check in details; these are not confirmed drain causes.")
         return parts.joinToString("\n")

@@ -8,6 +8,59 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class LocalPowerAnswerTest {
+    @Test fun consumptionWithAnomalyFollowupStillAnswersBothAndMemoryDoesNotRouteToPower() {
+        assertEquals(com.aegis.apa.agent.PowerQuestionIntent.OTHER,
+            com.aegis.apa.agent.PowerAnalysisPreflight.classify("哪个应用消耗最多内存？"))
+        val sample = snapshot(apps = listOf(AppPowerEvidence(10001, listOf("a"), listOf("A"), 44.0)))
+        val zh = LocalPowerAnswerBuilder.build(sample, "哪个应用耗电最多，是不是异常？", AppLanguage.ZH_CN)
+        val en = LocalPowerAnswerBuilder.build(sample, "Which app uses the most battery, and is it abnormal?", AppLanguage.EN)
+        assertTrue(zh.contains("44.0 mAh"))
+        assertTrue(zh.contains("不等于异常"))
+        assertTrue(en.contains("44.0 mAh"))
+        assertTrue(en.contains("does not prove an anomaly"))
+    }
+    @Test fun highestConsumptionAnswersTheRankingWithoutAccusingTheWinner() {
+        val sample = snapshot(apps = listOf(
+            AppPowerEvidence(10181, listOf("com.xiaomi.xmsf"), listOf("小米服务框架"), 158.0),
+            AppPowerEvidence(10128, listOf("camera"), listOf("相机"), 48.7)))
+        val zh = LocalPowerAnswerBuilder.build(sample, "哪个应用最费电", AppLanguage.ZH_CN)
+        val en = LocalPowerAnswerBuilder.build(sample, "Which app uses the most battery?", AppLanguage.EN)
+        for (answer in listOf(zh, en)) {
+            assertTrue(answer.contains("158.0 mAh"))
+            assertTrue(answer.contains("10181"))
+        }
+        assertTrue(zh.contains("小米服务框架"))
+        assertTrue(zh.contains("最多"))
+        assertTrue(zh.contains("不等于异常"))
+        assertTrue(en.contains("highest"))
+        assertFalse(zh.contains("冻结"))
+    }
+
+    @Test fun rankingKeepsClonesSeparateAndRejectsConflictsAndGroups() {
+        val sample = snapshot(apps = listOf(
+            AppPowerEvidence(1000, listOf("android", "camera"), estimatedPowerMah = 500.0, sharedUid = true),
+            AppPowerEvidence(10181, listOf("bad"), estimatedPowerMah = 5000.0),
+            AppPowerEvidence(10292, listOf("com.tencent.mobileqq"), listOf("QQ"), 44.0),
+            AppPowerEvidence(99910292, listOf("com.tencent.mobileqq"), listOf("QQ"), 27.5)))
+        val answer = LocalPowerAnswerBuilder.build(sample, "谁耗电最多", AppLanguage.ZH_CN)
+        assertTrue(answer.contains("QQ (UID 10292)"))
+        assertTrue(answer.contains("44.0 mAh"))
+        assertTrue(answer.contains("统计口径待核对"))
+        assertFalse(answer.contains("71.5"))
+    }
+
+    @Test fun tiedConsumptionDoesNotInventOneWinnerAndUnknownIsNotZero() {
+        val sample = snapshot(apps = listOf(
+            AppPowerEvidence(10001, listOf("a"), listOf("A"), 44.0),
+            AppPowerEvidence(10002, listOf("b"), listOf("B"), 44.0)))
+        val tied = LocalPowerAnswerBuilder.build(sample, "哪个软件最费电", AppLanguage.ZH_CN)
+        assertTrue(tied.contains("并列"))
+        assertTrue(tied.contains("UID 10001"))
+        assertTrue(tied.contains("UID 10002"))
+        val missing = LocalPowerAnswerBuilder.build(snapshot(), "Which app uses the most battery?", AppLanguage.EN)
+        assertTrue(missing.contains("No usable"))
+    }
+
     @Test fun swellingQuestionAndDenialAreNotReportedSymptoms() {
         val denial = LocalPowerAnswerBuilder.build(snapshot(), "电池没有鼓包，是否该换电池", AppLanguage.ZH_CN)
         assertFalse(denial.contains("停止充电"))
