@@ -1,0 +1,104 @@
+{
+  "source": "极客湾",
+  "source_url": "https://socpk.com/chart/battery-life-5-0",
+  "metadata_url": "https://socpk.com/api/pages/battery-life-5-0",
+  "chart_data_url": "https://socpk.com/api/pages/battery-life-5-0/data",
+  "retrieved_at": "2026-10-11T06:06:24.562Z",
+  "source_data_version": "7ddf4f90e2c1",
+  "test_date": null,
+  "brightness_nits": null,
+  "network": null,
+  "ambient_temperature_c": null,
+  "sponsorship_status": "not_verified",
+  "status": "research_only_methods_pending",
+  "records": [
+    {
+      "id": 14292,
+      "brand": "红米",
+      "model": "K90 至尊版",
+      "system_version": "HyperOS 3.0.306.0",
+      "runtime_minutes": 707.0000207150821,
+      "rated_energy_wh": 31.85,
+      "evidence_url": "https://www.bilibili.com/video/BV1sJ3G6MEJH/",
+      "scenario": "mixed_test_5.0",
+      "comparison_enabled": false
+    },
+    {
+      "id": 14296,
+      "brand": "小米",
+      "model": "17 Max",
+      "system_version": "HyperOS 3.0.307.0",
+      "runtime_minutes": 658.000014052077,
+      "rated_energy_wh": 29.84,
+      "evidence_url": "https://www.bilibili.com/video/BV1Xm356dEV9/",
+      "scenario": "mixed_test_5.0",
+      "comparison_enabled": false
+    },
+    {
+      "id": 14297,
+      "brand": "iQOO",
+      "model": "Z11 Turbo",
+      "system_version": "OriginOS 6 16.0.11.3",
+      "runtime_minutes": 657.9999650492906,
+      "rated_energy_wh": 27.83,
+      "evidence_url": "https://www.bilibili.com/video/BV1JGgX63Edn/",
+      "scenario": "mixed_test_5.0",
+      "comparison_enabled": false
+    },
+    {
+      "id": 14299,
+      "brand": "一加",
+      "model": "Ace6T",
+      "system_version": "ColorOS 16.0.5.702",
+      "runtime_minutes": 639.9999924671706,
+      "rated_energy_wh": 30.88,
+      "evidence_url": "https://www.bilibili.com/video/BV1Cz336vEop/",
+      "scenario": "mixed_test_5.0",
+      "comparison_enabled": false
+    },
+    {
+      "id": 14304,
+      "brand": "OPPO",
+      "model": "Find X9 Pro",
+      "system_version": "ColorOS 16.0.5.703",
+      "runtime_minutes": 599.9999682274752,
+      "rated_energy_wh": 27.34,
+      "evidence_url": "https://www.bilibili.com/video/BV1VhgC6MELX/",
+      "scenario": "mixed_test_5.0",
+      "comparison_enabled": false
+    },
+    {
+      "id": 14325,
+      "brand": "vivo",
+      "model": "X300s",
+      "system_version": "OriginOS 6 16.0.8.7",
+      "runtime_minutes": 541.999990788675,
+      "rated_energy_wh": 25.81,
+      "evidence_url": "https://www.bilibili.com/video/BV13m356oEUE/",
+      "scenario": "mixed_test_5.0",
+      "comparison_enabled": false
+    },
+    {
+      "id": 14326,
+      "brand": "小米",
+      "model": "17 Pro Max",
+      "system_version": "HyperOS 3.0.306.0",
+      "runtime_minutes": 535.9999921030958,
+      "rated_energy_wh": 27.64,
+      "evidence_url": "https://www.bilibili.com/video/BV1yu376nEim/",
+      "scenario": "mixed_test_5.0",
+      "comparison_enabled": false
+    },
+    {
+      "id": 14327,
+      "brand": "苹果",
+      "model": "iPhone 17 Pro Max",
+      "system_version": "iOS 26.5 RC",
+      "runtime_minutes": 533.9999759430459,
+      "rated_energy_wh": 18.75,
+      "evidence_url": "https://www.bilibili.com/video/BV1AMga6WE6u/",
+      "scenario": "mixed_test_5.0",
+      "comparison_enabled": false
+    }
+  ]
+}

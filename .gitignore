@@ -17,3 +17,4 @@ keystore.properties
 .worktrees/
 __pycache__/
 *.py[cod]
+docs/reference-research/raw/

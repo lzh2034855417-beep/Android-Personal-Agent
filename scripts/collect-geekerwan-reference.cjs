@@ -1,0 +1,41 @@
+const fs = require('node:fs');
+async function main() {
+  const js = fs.readFileSync('docs/reference-research/raw/socpk-research.js', 'utf8');
+  const encoded = js.match(/Wm="data:application\/wasm;base64,([^"]+)"/)[1];
+  const module = await WebAssembly.compile(Buffer.from(encoded, 'base64'));
+  if (WebAssembly.Module.imports(module).length) throw Error('Unexpected codec imports');
+  const { exports: codec } = await WebAssembly.instantiate(module, {});
+  const page = JSON.parse(fs.readFileSync('docs/reference-research/raw/socpk-battery-page-research.json', 'utf8'));
+  const data = JSON.parse(fs.readFileSync('docs/reference-research/raw/socpk-battery-data-research.json', 'utf8'));
+  if (page.dataVersion !== data.dataVersion) throw Error('Version mismatch');
+  const lookup = new Map(data.series.map(row => [row.id, row.p]));
+  const wanted = new Set(['小米','红米','iQOO','vivo','OPPO','一加','苹果']);
+  const seen = new Set();
+  const rows = [];
+  for (const row of page.series) {
+    if (!wanted.has(row.group)) continue;
+    if (seen.has(row.group) && !['17 Pro Max', 'iPhone 17 Pro Max'].includes(row.name)) continue;
+    seen.add(row.group);
+    const bytes = Buffer.from(lookup.get(row.id), 'base64');
+    if (bytes.length > codec.inputCap()) throw Error('Oversized chart value');
+    new Uint8Array(codec.memory.buffer, codec.inputPtr(), bytes.length).set(bytes);
+    const length = codec.decode(bytes.length);
+    if (length !== 1 || bytes[0] === 1) throw Error('Unexpected non-scalar chart value');
+    const minutes = new Float64Array(codec.memory.buffer, codec.outputPtr(), length)[0];
+    if (!Number.isFinite(minutes) || minutes <= 0) throw Error('Invalid runtime');
+    rows.push({id:row.id, brand:row.group, model:row.name, system_version:row.meta.systemVersion,
+      runtime_minutes:minutes, rated_energy_wh:row.meta.ratedEnergyWh ?? null,
+      evidence_url:row.meta.videoUrl, scenario:'mixed_test_5.0', comparison_enabled:false});
+  }
+  const result = {source:'极客湾', source_url:'https://socpk.com/chart/battery-life-5-0',
+    metadata_url:'https://socpk.com/api/pages/battery-life-5-0',
+    chart_data_url:'https://socpk.com/api/pages/battery-life-5-0/data',
+    retrieved_at:new Date().toISOString(), source_data_version:page.dataVersion,
+    test_date:null, brightness_nits:null, network:null, ambient_temperature_c:null,
+    sponsorship_status:'not_verified', status:'research_only_methods_pending', records:rows};
+  fs.mkdirSync('docs/reference-research', {recursive:true});
+  fs.writeFileSync('docs/reference-research/geekerwan-5.0-sample.json', JSON.stringify(result,null,2)+'\n');
+  console.log(JSON.stringify({sourceRecords:page.series.length, savedSamples:rows.length,
+    models:rows.map(row=>({model:row.brand+' '+row.model,minutes:row.runtime_minutes})), k60Present:page.series.some(row=>/K60/.test(row.name))}));
+}
+main().catch(error=>{ console.error(error.message); process.exitCode=1; });
