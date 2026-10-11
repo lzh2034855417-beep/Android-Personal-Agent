@@ -9,12 +9,8 @@ async function main() {
   const data = JSON.parse(fs.readFileSync('docs/reference-research/raw/socpk-battery-data-research.json', 'utf8'));
   if (page.dataVersion !== data.dataVersion) throw Error('Version mismatch');
   const lookup = new Map(data.series.map(row => [row.id, row.p]));
-  const perBrandCount = new Map();
   const rows = [];
   for (const row of page.series) {
-    const count = perBrandCount.get(row.group) ?? 0;
-    if (count >= 2 && !['17 Pro Max', 'iPhone 17 Pro Max'].includes(row.name)) continue;
-    perBrandCount.set(row.group, count + 1);
     const bytes = Buffer.from(lookup.get(row.id), 'base64');
     if (bytes.length > codec.inputCap()) throw Error('Oversized chart value');
     new Uint8Array(codec.memory.buffer, codec.inputPtr(), bytes.length).set(bytes);
@@ -40,7 +36,10 @@ async function main() {
     status:'research_only_methods_pending', records:rows};
   fs.mkdirSync('docs/reference-research', {recursive:true});
   fs.writeFileSync('docs/reference-research/geekerwan-5.0-sample.json', JSON.stringify(result,null,2)+'\n');
+  if (new Set(rows.map(row => row.id)).size !== rows.length) throw Error('Duplicate source ID');
   console.log(JSON.stringify({sourceRecords:page.series.length, savedSamples:rows.length,
-    models:rows.map(row=>({model:row.brand+' '+row.model,minutes:row.runtime_minutes})), k60Present:page.series.some(row=>/K60/.test(row.name))}));
+    uniqueModels:new Set(rows.map(row=>row.brand+' '+row.model)).size,
+    brands:new Set(rows.map(row=>row.brand)).size,
+    k60Present:page.series.some(row=>/K60/.test(row.name))}));
 }
 main().catch(error=>{ console.error(error.message); process.exitCode=1; });
