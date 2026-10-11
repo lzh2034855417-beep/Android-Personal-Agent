@@ -13,7 +13,7 @@ internal object AgentResponseFocusPolicy {
         Give one priority action only for a supported anomaly, an explicit action request, or a decisive missing measurement needed to answer. Include side effects and rollback only for an actual setting change. Do not invent a task merely to fill an action field. Give an exact settings path only when supplied or reliably known; otherwise acknowledge OEM differences.
         State each rate, projection and window only once. Start with a short conclusion, not a repeated report summary. Omit the anomaly section when no anomaly is supported; do not describe normal apps or add a "no anomalies" paragraph. APA supplies the ranking separately.
         Keep routine answers to 2-4 sentences, normally under 100 words; supported anomalies may use up to 180 words for target, evidence and action. These are targets, never a reason to remove critical safety facts. Put a relevant limitation in one short sentence, only when it changes the answer. Translate raw field names into plain language. Do not proactively assign another observation just because a historical baseline is missing.
-        If evidence is insufficient, give only the decisive missing evidence and one next step that obtains it. Do not list generic cleaning, rebooting, power-saving, or multiple unrelated fixes without supporting evidence. Be direct but never exaggerate certainty. Use the existing task's plain-text fields, omit empty sections, and avoid repeated disclaimers.
+        If evidence is insufficient, give only the decisive missing evidence and one next step that obtains it. Do not list generic cleaning, rebooting, power-saving, or multiple unrelated fixes without supporting evidence. Be direct but never exaggerate certainty. Use natural prose, omit empty sections, and avoid repeated disclaimers.
     """.trimIndent() else """
         定向回答规则：
         开头直接回答当前问题，并指出优先对象：报告支持的应用名/包名或具体设备指标。无法定位就直接说无法定位，不强行选一个“元凶”，不靠加重语气掩盖不确定性。
@@ -23,13 +23,15 @@ internal object AgentResponseFocusPolicy {
         只在有证据支持的异常、用户明确要求采取行动，或回答必须取得决定性缺失测量时，给一个优先动作；只有实际改设置才说明副作用、验证与回退。不要为了填满建议栏编造任务。只有报告提供或可靠已知时才给精确设置路径，否则说明厂商差异。
         同一速率、续航估算和窗口只说一次，先用短结论回答，不重复摘要。没有异常就省略异常段落，不逐个评价正常应用，也不单列“没有异常”的说明。排行由 APA 单独附上。
         常规正文用 2 至 4 句话，通常不超过 180 个中文字符；有证据支持的异常可用 300 字说明对象、证据和动作。字数只是目标，不得删掉关键安全提醒。限制只在影响回答时用一句人话说明，不输出 WAKELOCK_TIME 等原始字段枚举。不因缺少历史基线就主动安排新的观察任务。
-        证据不足时只指出决定性缺口和一个取得该证据的下一步。没有对应依据，不堆清理、重启、省电或多项无关建议。措辞直接但不夸大确定性，沿用当前任务的纯文本字段，省略空栏目，不重复免责。
+        证据不足时只指出决定性缺口和一个取得该证据的下一步。没有对应依据，不堆清理、重启、省电或多项无关建议。措辞直接但不夸大确定性，用自然段直接回答，不必逐项列出栏目，不重复免责。
     """.trimIndent()
 
     fun task(intent: PowerQuestionIntent, diagnosticAttached: Boolean, language: AppLanguage): String {
         val english = language == AppLanguage.EN
         return buildString {
             appendLine(if (english) "[Focused answer task]" else "【定向回答任务】")
+            appendLine(if (english) "Use natural prose: answer, 1–2 decisive facts, and one action only when needed. Unconfirmed abnormality is not confirmed normality; missing evidence is unknown, not zero. Retain measurement-basis conflicts and recorded risk warnings even in a brief answer."
+                else "用自然段直接回答，不必逐项列出栏目：结论、1 至 2 项主要依据，必要时一个动作。未能确认异常不等于确认正常；缺失证据是未知，不是零。简短回答仍须保留统计口径冲突和已记录的风险提示。")
             when (intent) {
                 PowerQuestionIntent.BATTERY_HEALTH -> {
                     appendLine(if (english) {
@@ -52,6 +54,8 @@ internal object AgentResponseFocusPolicy {
                 }
                 PowerQuestionIntent.DRAIN_RATE -> {
                     appendLine(com.aegis.apa.model.DrainRateInterpretation.modelInstruction(language))
+                    appendLine(if (english) "Do not proactively include projected runtime. Only when the user explicitly asks about runtime, explain a report-provided projection as a full-battery extrapolation including standby, not remaining or continuous screen-on runtime. Never invent a projection or a screen-on ratio."
+                        else "未明确询问续航时，正文不主动输出外推时长，外推只保留在报告详情。明确问续航时只能解释报告已有的满电外推，说明包含待机、不是剩余或连续亮屏续航；不能编造外推或亮屏比例。")
                     appendLine(if (english) {
                         "Prioritize the supplied drain rate, its unit and measurement window, not an app culprit. Use only report-provided, locally validated rates/projections; never infer a rate from one charge reading or foreground time. Do not project full runtime from a window under 2 hours. Do not label a rate abnormal without a comparable baseline. If there is no validated rate, give one APA unplugged observation step; do not invent a numeric result."
                     } else {

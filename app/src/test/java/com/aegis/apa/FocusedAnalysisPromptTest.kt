@@ -7,6 +7,28 @@ import org.junit.Test
 
 /** Tests the actual model-bound prompt contract, not the quality of a live model response. */
 class FocusedAnalysisPromptTest {
+    @Test fun conciseAnswerUsesNaturalProseWithoutErasingUnknownsOrWarnings() {
+        for (language in AppLanguage.entries) {
+            val prompt = buildCloudAnalysisPrompt(context, "哪个应用后台耗电", "Level 0", null, null, "统计口径待核对", language)
+            if (language == AppLanguage.ZH_CN) {
+                assertTrue(prompt.contains("用自然段直接回答，不必逐项列出栏目"))
+                assertTrue(prompt.contains("未能确认异常不等于确认正常"))
+                assertFalse(prompt.contains("可用纯文本字段：结论：、异常：、建议：、必要限制："))
+            } else {
+                assertTrue(prompt.contains("Unconfirmed abnormality is not confirmed normality"))
+                assertTrue(prompt.contains("Use natural prose"))
+            }
+        }
+    }
+    @Test fun runtimeIsNotProactivelyPromotedIntoRateAnswer() {
+        val zh = buildCloudAnalysisPrompt(context, "今天耗电快不快", "Level 0", null, null,
+            "统计周期：自上次充满后\n平均耗电：45.1–47.2 mAh/小时\n同等使用强度预计续航：92.7–96.9小时")
+        val en = buildCloudAnalysisPrompt(context, "Is my battery drain rate normal?", "Level 0", null, null,
+            "Average drain: 45.1–47.2 mAh/hour", AppLanguage.EN)
+        assertTrue(zh.contains("未明确询问续航时，正文不主动输出外推时长"))
+        assertTrue(en.contains("Do not proactively include projected runtime"))
+        assertFalse(zh.contains("直接报告该统计周期的平均耗电速度和同强度预计续航"))
+    }
     @Test fun validRateDoesNotEstablishFastSlowOrNormalInEitherLanguage() {
         val report = "统计周期：自上次充满后\n平均耗电：45.1–47.2 mAh/小时（1.0–1.1%/小时）"
         val zh = buildCloudAnalysisPrompt(context, "今天耗电快不快", "Level 0", null, null, report)
@@ -34,7 +56,7 @@ class FocusedAnalysisPromptTest {
             "统计周期：自上次充满后\n平均耗电：339.3 mAh/小时（4.6%/小时）")
         val en = buildCloudAnalysisPrompt(context, "Is my battery drain rate normal?", "Level 0", null, null,
             "Average drain: 339.3 mAh/hour; 4.6%/hour", AppLanguage.EN)
-        assertTrue(zh.contains("同一速率、续航估算和窗口只说一次"))
+        assertTrue(zh.contains("同一速率和窗口只说一次"))
         assertTrue(zh.contains("没有异常就省略异常段落"))
         assertTrue(zh.contains("不因缺少历史基线就主动安排新的观察任务"))
         assertTrue(en.contains("State each rate, projection and window only once"))

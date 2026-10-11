@@ -12,6 +12,15 @@ import org.junit.Test
 
 class PowerAnalysisPreflightTest {
     @Test
+    fun swellingQuestionsUseHealthEvidenceWithoutRequiringDrainReports() {
+        listOf("电池鼓包了吗", "电池没有鼓包，需要换吗", "How can I tell whether my battery is swollen?", "My battery is not swollen").forEach { question ->
+            assertEquals(PowerQuestionIntent.BATTERY_HEALTH, PowerAnalysisPreflight.classify(question))
+            assertNull(PowerAnalysisPreflight.blockingMessage(question, false, false))
+        }
+        assertEquals(PowerQuestionIntent.OTHER, PowerAnalysisPreflight.classify("My finger is swollen"))
+    }
+
+    @Test
     fun classifiesEnglishBatteryQuestionsAndReturnsEnglishPreflightCopy() {
         assertEquals(
             PowerQuestionIntent.BATTERY_HEALTH,

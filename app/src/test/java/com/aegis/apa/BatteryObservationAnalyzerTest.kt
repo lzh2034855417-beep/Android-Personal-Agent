@@ -14,6 +14,18 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BatteryObservationAnalyzerTest {
+    @Test fun briefObservationRetainsRoundingLimitsWithoutAddingAnotherTask() {
+        val result = BatteryObservationAnalyzer.finish(
+            BatteryObservationPoint(Instant.EPOCH, 80, charging = false),
+            BatteryObservationPoint(Instant.EPOCH.plusSeconds(1800), 79, charging = false))
+        val zh = BatteryObservationReportBuilder.buildAnswer(result)
+        val en = BatteryObservationReportBuilder.buildAnswer(result, com.aegis.apa.localization.AppLanguage.EN)
+        assertTrue(zh.contains("2.00"))
+        assertTrue(zh.contains("粗略"))
+        assertTrue(en.contains("rough"))
+        assertFalse(zh.contains("下一步"))
+        assertFalse(zh.contains("重新"))
+    }
     @Test fun validObservationSeparatesMeasuredRateFromFastSlowJudgment() {
         val result = BatteryObservationAnalyzer.finish(
             BatteryObservationPoint(Instant.EPOCH, 80, charging = false),

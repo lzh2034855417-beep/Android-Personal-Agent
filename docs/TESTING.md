@@ -346,3 +346,11 @@ After the approved branch was locally synchronized to `D:/AndroidPersonalAgent`,
 - 新增三项生产路径回归：双语系统报告、双语在线提示、双语应用内观察；三项均先失败后修复。审查发现有效窗口仍要求补测的中文提示冲突，额外断言先失败后修复；独立复核通过。
 - 最终命令 testDebugUnitTest lintDebug lintRelease assembleDebug --offline --console=plain --no-daemon 成功。774 项 JVM 测试，0 failures/errors；Debug/Release Lint 0 错误；独立预览 APK 构建通过。
 - 本轮仅第一项实现和自动化验证；真实模型遵从、实际设备页面、普通用户理解尚未验收。未声称已实现续航移入详情或其余清单项目。vivo/iQOO 真实报告仍待用户测试。
+
+### 0.3.2 后续项：简短回答、续航详情与共同事实（2026-10-11）
+
+- 清单 2–5 已实现：本地聊天使用确定的短答案，在线附件携带同一答案边界；默认正文不输出满电外推，已有展开详情可查，明确问续航时保留含待机等限制。不强制空栏目或有效数据后的重复观察。
+- 保留区间、统计周期、共享 UID、分身对象、统计冲突及已有风险；未确认不能写正常。鼓包咨询、否定和短窗口例外均有双语回归，普通用户问题单已准备。
+- 最终命令：`testDebugUnitTest lintDebug lintRelease assembleDebug assembleDebugAndroidTest --offline --no-daemon --console=plain`，设置本地 `APA_K60_TEST_REPORT` 后成功。791 项 JVM 测试，0 failures/errors/skipped；原始 K60 ZIP 的生产解析与短答案验收实际执行通过（6.13 秒），保留 962–1006 mAh、45.1–47.2 mAh/小时及 1.0–1.1%/小时。原始 ZIP 未入 Git。
+- Debug/Release Lint 均 0 错误，开发 APK 与仪器 APK 构建成功；独立代码审查通过。未运行真机仪器测试或真实在线模型，普通用户理解与 vivo/iQOO 样本验收待完成。
+- 0.3.1 原正式 APK 哈希仍为 `676C10DB59EDCBCD0668BFF5DCDCCC55795101D4D51BFB9AFE63C180274F9E03`，未改动、安装或发布；开发包另存 `APA-v0.3.2-dev-debug.apk`。

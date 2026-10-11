@@ -176,7 +176,7 @@ class PowerDiagnosticPromptTest {
         )
 
         assertTrue(prompt.contains(report))
-        assertTrue(prompt.contains("结论：、异常：、建议：、必要限制："))
+        assertTrue(prompt.contains("用自然段直接回答，不必逐项列出栏目"))
         assertTrue(prompt.contains("不得超过报告给出的最高建议级别"))
         assertTrue(prompt.contains("ADB / Shizuku"))
     }
@@ -240,8 +240,8 @@ class PowerDiagnosticPromptTest {
         assertFalse(prompt.contains("只有报告同时提供观察时长和电量变化时才可计算"))
         assertFalse(prompt.contains("耗电窗口："))
         assertFalse(prompt.contains("实测速率："))
-        assertTrue(prompt.contains("建议："))
-        assertTrue(prompt.contains("必要限制："))
+        assertTrue(prompt.contains("没有必要动作就不写建议"))
+        assertTrue(prompt.contains("限制只在影响结论时说明"))
         assertFalse(prompt.contains("系统调度观察："))
         assertFalse(prompt.contains("没有数据的字段写"))
         assertFalse(prompt.contains("600 至 800 个中文字符以内"))
@@ -284,7 +284,7 @@ class PowerDiagnosticPromptTest {
         assertTrue(prompt.contains("高耗电或后台耗电较高不等同于异常"))
         assertTrue(prompt.contains("后台耗电排行优先指出后台耗电量和占比"))
         assertTrue(prompt.contains("系统调度观察不得用于耗电归因"))
-        assertTrue(prompt.contains("结论：、异常：、建议：、必要限制："))
+        assertTrue(prompt.contains("用自然段直接回答，不必逐项列出栏目"))
         assertFalse(prompt.contains("耗电窗口：、高耗电应用：、后台耗电排行：、系统调度观察："))
     }
 

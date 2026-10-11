@@ -19,7 +19,7 @@ object PowerAnalysisPreflight {
     private val batteryHealthMarkers = listOf(
         "该换", "换电池", "更换电池", "电池健康", "健康度", "电池老化", "电池寿命",
         "循环次数", "循环数", "设计容量", "满充容量", "实际容量", "电池容量",
-        "容量衰减", "电池衰减", "健康状况", "电池损耗", "损耗程度", "电池还耐用"
+        "容量衰减", "电池衰减", "健康状况", "电池损耗", "损耗程度", "电池还耐用", "鼓包"
     )
     private val drainContextMarkers = listOf(
         "耗电", "掉电", "费电", "续航", "待机耗电", "电量损耗", "电量下降",
@@ -67,6 +67,7 @@ object PowerAnalysisPreflight {
         val normalized = question.trim().lowercase()
         val asksBatteryHealth = batteryHealthMarkers.any(normalized::contains)
             || englishBatteryHealthMarkers.any(normalized::contains)
+            || normalized.contains("battery") && listOf("swollen", "swelling").any(normalized::contains)
         val hasDrainContext = drainContextMarkers.any(normalized::contains)
             || englishDrainContextMarkers.any(normalized::contains)
         val hasAttributionCue = attributionCues.any(normalized::contains)

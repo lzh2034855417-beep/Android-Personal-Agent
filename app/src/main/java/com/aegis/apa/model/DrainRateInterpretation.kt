@@ -4,6 +4,14 @@ import com.aegis.apa.localization.AppLanguage
 
 /** Current inputs carry a measured window, but no matched comparison baseline. */
 internal object DrainRateInterpretation {
+    fun validWindow(w: BatteryDrainWindowEvidence): Boolean {
+        if (w.durationMillis <= 0 || !w.capacityMah.isFinite() || w.capacityMah <= 0 ||
+            !w.drainMah.isFinite() || w.drainMah < 0 || !w.drainUpperMah.isFinite() ||
+            w.drainUpperMah <= 0 || w.drainUpperMah < w.drainMah || w.drainUpperMah > w.capacityMah) return false
+        val hours = w.durationMillis / 3_600_000.0
+        return (w.drainMah / hours).let { it.isFinite() && it >= 0 } &&
+            (w.drainUpperMah / hours).let { it.isFinite() && it > 0 }
+    }
     fun limitation(language: AppLanguage): String = if (language == AppLanguage.EN) {
         "Without a comparison under similar usage conditions, this rate alone cannot show whether drain is fast or slow; it describes only this measured window, not continuous screen-on use or today's full day."
     } else {

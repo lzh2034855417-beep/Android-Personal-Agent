@@ -165,6 +165,24 @@ object BatteryObservationAnalyzer {
 }
 
 object BatteryObservationReportBuilder {
+    fun buildAnswer(result: BatteryObservationResult, language: AppLanguage = AppLanguage.ZH_CN): String {
+        if (!result.isUsableEvidence) return BatteryObservationAnalyzer.explanation(result.validity, language)
+        val measuredRate = result.drainPercentPerHour?.takeIf { it.isFinite() && it > 0 }
+            ?: return if (language == AppLanguage.EN) "No valid drain rate is available." else "没有可用的掉电速度。"
+        val rate = String.format(Locale.US, "%.2f", measuredRate)
+        val quality = if (result.measurementQuality == BatteryObservationQuality.ROUGH) {
+            if (language == AppLanguage.EN) " Whole-percent charge readings make this a rough estimate."
+            else "整数电量读数有取整误差，这次只作粗略参考。"
+        } else ""
+        val continuity = if (result.continuity == BatteryObservationContinuity.USER_CONFIRMED_AFTER_RESTORE) {
+            if (language == AppLanguage.EN) " Continuity relies on your confirmation that the phone was not charged."
+            else "期间是否充电依赖你的确认，因此只作粗略参考。"
+        } else ""
+        return if (language == AppLanguage.EN) "Over ${durationText(result.durationMillis, language)}, charge fell ${result.dropPercent} percentage points, averaging $rate%/hour. " +
+            DrainRateInterpretation.limitation(language) + quality + continuity
+        else "观察 ${durationText(result.durationMillis, language)}，电量下降 ${result.dropPercent} 个百分点，平均每小时下降 $rate%。" +
+            DrainRateInterpretation.limitation(language) + quality + continuity
+    }
     fun build(result: BatteryObservationResult, language: AppLanguage = AppLanguage.ZH_CN): String =
         if (language == AppLanguage.EN) buildEnglish(result) else buildChinese(result)
 

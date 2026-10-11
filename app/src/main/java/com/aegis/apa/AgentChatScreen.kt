@@ -144,8 +144,9 @@ fun AgentChatScreen(
             language = appLanguage
         )
         val diagnostic = powerDiagnostic?.let {
-            PowerDiagnosticReportBuilder.build(
+            PowerDiagnosticReportBuilder.buildForQuestion(
                 it,
+                question = message,
                 includeAdvancedActions = effectiveSelectedLevel?.let { level -> level != "Level 0" } == true,
                 language = appLanguage
             )
@@ -153,7 +154,7 @@ fun AgentChatScreen(
         when {
             blockingMessage != null -> onPreflightMessage(message, attachedReportLabel, blockingMessage)
             PowerAnalysisPreflight.classify(message) == PowerQuestionIntent.DRAIN_RATE && usableBatteryObservation != null ->
-                onLocalEvidenceMessage(message, attachedReportLabel, BatteryObservationReportBuilder.build(usableBatteryObservation, appLanguage))
+                onLocalEvidenceMessage(message, attachedReportLabel, BatteryObservationReportBuilder.buildAnswer(usableBatteryObservation, appLanguage))
             CloudProviderCatalog.find(ApiSession.provider) != null && ApiSession.apiKey.isNotBlank() ->
                 onOnlineAnalyze(message, effectiveSelectedLevel, includeAppReport,
                     includeUsageReport && effectiveSelectedLevel == "Level 0", attachedReportLabel, diagnostic)

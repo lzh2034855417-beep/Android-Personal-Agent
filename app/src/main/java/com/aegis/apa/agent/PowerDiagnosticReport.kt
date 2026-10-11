@@ -14,6 +14,18 @@ import java.util.Locale
 import com.aegis.apa.localization.AppLanguage
 
 object PowerDiagnosticReportBuilder {
+    /** Same deterministic answer used locally; the original report remains the detailed evidence. */
+    fun buildForQuestion(snapshot: PowerDiagnosticSnapshot, question: String, includeAdvancedActions: Boolean = true,
+                        language: AppLanguage = AppLanguage.ZH_CN): String {
+        val prefix = (if (language == AppLanguage.EN) "[Local answer boundary: explain these facts, do not strengthen the conclusion]\n"
+            else "【本地回答边界：解释这些事实，不得加强结论】\n") +
+            LocalPowerAnswerBuilder.build(snapshot, question, language) + "\n\n"
+        val full = build(snapshot, includeAdvancedActions, language)
+        return if (prefix.length + full.length <= MAX_REPORT_CHARS) prefix + full
+            else prefix + full.take((MAX_REPORT_CHARS - prefix.length - TRUNCATION_MARKER.length).coerceAtLeast(0)) + TRUNCATION_MARKER
+    }
+    internal fun factText(value: String, language: AppLanguage): String =
+        if (language == AppLanguage.EN) englishFact(value) else value
     const val MAX_REPORT_CHARS = 16 * 1024
     private const val MIN_RUNTIME_PROJECTION_WINDOW_MILLIS = 2 * 60 * 60 * 1_000L
     private const val TRUNCATION_MARKER = "\n[报告已截断]"
@@ -31,7 +43,7 @@ object PowerDiagnosticReportBuilder {
             snapshot.inputSource?.let { source ->
                 appendLine("来源：${source.chineseLabel()}")
             }
-            snapshot.system.batteryDrainWindow?.let { window ->
+            snapshot.system.batteryDrainWindow?.takeIf(com.aegis.apa.model.DrainRateInterpretation::validWindow)?.let { window ->
                 val hours = window.durationMillis / 3_600_000.0
                 val mahPerHour = window.drainMah / hours
                 val upperMahPerHour = window.drainUpperMah / hours
@@ -104,7 +116,7 @@ object PowerDiagnosticReportBuilder {
             appendLine("Sample: ${snapshot.sampledAtInstant}")
             appendLine("Collection time: ${snapshot.collectionDurationMillis} ms")
             snapshot.inputSource?.let { appendLine("Source: ${if (it == DiagnosticInputSource.BUGREPORT) "Android Bug Report" else "Root read-only collection"}") }
-            snapshot.system.batteryDrainWindow?.let { window ->
+            snapshot.system.batteryDrainWindow?.takeIf(com.aegis.apa.model.DrainRateInterpretation::validWindow)?.let { window ->
                 val hours = window.durationMillis / 3_600_000.0
                 val mahPerHour = window.drainMah / hours
                 val upperMahPerHour = window.drainUpperMah / hours

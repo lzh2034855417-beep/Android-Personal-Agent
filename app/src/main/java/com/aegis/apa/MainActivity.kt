@@ -1098,6 +1098,11 @@ class MainActivity : ComponentActivity() {
                                 rootAuthorizationPending = rootAccessState == RootAccessState.CHECKING ||
                                     rootAccessState == RootAccessState.UNKNOWN,
                                 onAnalyze = { question, attachedReportLabel, attachedPowerDiagnosticReport ->
+                                    val attachedLocalContent = powerDiagnostic?.takeIf { attachedPowerDiagnosticReport != null }?.let { captured ->
+                                        com.aegis.apa.agent.LocalPowerAnswerBuilder.build(captured, question, appLanguage) +
+                                            if (PowerAnalysisPreflight.classify(question) != PowerQuestionIntent.BATTERY_HEALTH)
+                                                "\n\n" + com.aegis.apa.agent.AppPowerRanking.build(captured, appLanguage) else ""
+                                    }
                                     chatMessages = chatMessages + AgentConversationMessage(
                                         role = MessageRole.USER, content = question, attachedReportLabel = attachedReportLabel
                                     )
@@ -1109,14 +1114,9 @@ class MainActivity : ComponentActivity() {
                                             val report = LocalDeviceAnalyzer.analyze(fresh.toDeviceContext(), appLanguage)
                                             session.appendAnalysisMessage(generation, AgentConversationMessage(
                                                 role = MessageRole.ASSISTANT,
-                                                content = buildString {
+                                                content = attachedLocalContent ?: buildString {
                                                     appendLine(if (appLanguage == AppLanguage.EN) "Sample time: ${fresh.sampledAt}" else "采样时间：${fresh.sampledAt}")
                                                     append(report.toChatContent())
-                                                    attachedPowerDiagnosticReport?.let {
-                                                        appendLine()
-                                                        appendLine()
-                                                        appendLine(it)
-                                                    }
                                                 },
                                                 source = report.source
                                             ))

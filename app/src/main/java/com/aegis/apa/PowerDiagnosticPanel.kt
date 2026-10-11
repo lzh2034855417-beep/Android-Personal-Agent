@@ -278,6 +278,7 @@ internal fun PowerDiagnosticReportCards(report: PowerDiagnosticSnapshot, onCopyP
                     else "窗口耗电：$drainText mAh · 容量：${window.capacityMah} mAh", style = MaterialTheme.typography.bodySmall)
                 Text(if (english) { if (window.usesActualDrain) "Drain uses the recorded charge decrease." else "Drain is a system estimate." }
                     else if (window.usesActualDrain) "耗电量采用记录的电量下降值。" else "耗电量采用系统估算值。", style = MaterialTheme.typography.bodySmall)
+                Text(com.aegis.apa.agent.LocalPowerAnswerBuilder.projectionDetails(window, language), style = MaterialTheme.typography.bodySmall)
             }
             CandidateSection(if (english) "Background consumption" else "后台耗电排行", display.backgroundConsumption,
                 if (english) "No comparable background-consumption data." else "没有可比较的应用后台耗电量。", false, onCopyPackage)
