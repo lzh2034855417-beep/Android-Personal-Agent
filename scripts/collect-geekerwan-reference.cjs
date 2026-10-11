@@ -9,13 +9,12 @@ async function main() {
   const data = JSON.parse(fs.readFileSync('docs/reference-research/raw/socpk-battery-data-research.json', 'utf8'));
   if (page.dataVersion !== data.dataVersion) throw Error('Version mismatch');
   const lookup = new Map(data.series.map(row => [row.id, row.p]));
-  const wanted = new Set(['小米','红米','iQOO','vivo','OPPO','一加','苹果']);
-  const seen = new Set();
+  const perBrandCount = new Map();
   const rows = [];
   for (const row of page.series) {
-    if (!wanted.has(row.group)) continue;
-    if (seen.has(row.group) && !['17 Pro Max', 'iPhone 17 Pro Max'].includes(row.name)) continue;
-    seen.add(row.group);
+    const count = perBrandCount.get(row.group) ?? 0;
+    if (count >= 2 && !['17 Pro Max', 'iPhone 17 Pro Max'].includes(row.name)) continue;
+    perBrandCount.set(row.group, count + 1);
     const bytes = Buffer.from(lookup.get(row.id), 'base64');
     if (bytes.length > codec.inputCap()) throw Error('Oversized chart value');
     new Uint8Array(codec.memory.buffer, codec.inputPtr(), bytes.length).set(bytes);
@@ -30,9 +29,15 @@ async function main() {
   const result = {source:'极客湾', source_url:'https://socpk.com/chart/battery-life-5-0',
     metadata_url:'https://socpk.com/api/pages/battery-life-5-0',
     chart_data_url:'https://socpk.com/api/pages/battery-life-5-0/data',
-    retrieved_at:new Date().toISOString(), source_data_version:page.dataVersion,
+    retrieved_at:fs.statSync('docs/reference-research/raw/socpk-battery-page-research.json').mtime.toISOString(),
+    normalized_at:new Date().toISOString(), source_data_version:page.dataVersion,
     test_date:null, brightness_nits:null, network:null, ambient_temperature_c:null,
-    sponsorship_status:'not_verified', status:'research_only_methods_pending', records:rows};
+    sponsorship_status:'not_verified_per_record',
+    related_method_video:{url:'https://www.bilibili.com/video/BV1LR336sEFX/',
+      publisher_disclosure:'declared_no_ads_and_self_purchased_retail_devices',
+      disclosure_evidence_url:'https://www.bilibili.com/list/25876945?bvid=BV1LR336sEFX&oid=116981621589924',
+      scope:'that_video_only_not_automatically_all_current_chart_records'},
+    status:'research_only_methods_pending', records:rows};
   fs.mkdirSync('docs/reference-research', {recursive:true});
   fs.writeFileSync('docs/reference-research/geekerwan-5.0-sample.json', JSON.stringify(result,null,2)+'\n');
   console.log(JSON.stringify({sourceRecords:page.series.length, savedSamples:rows.length,

@@ -3,15 +3,44 @@
   "source_url": "https://socpk.com/chart/battery-life-5-0",
   "metadata_url": "https://socpk.com/api/pages/battery-life-5-0",
   "chart_data_url": "https://socpk.com/api/pages/battery-life-5-0/data",
-  "retrieved_at": "2026-10-11T06:06:24.562Z",
+  "retrieved_at": "2026-10-11T06:04:52.136Z",
+  "normalized_at": "2026-10-11T06:26:58.017Z",
   "source_data_version": "7ddf4f90e2c1",
   "test_date": null,
   "brightness_nits": null,
   "network": null,
   "ambient_temperature_c": null,
-  "sponsorship_status": "not_verified",
+  "sponsorship_status": "not_verified_per_record",
+  "related_method_video": {
+    "url": "https://www.bilibili.com/video/BV1LR336sEFX/",
+    "publisher_disclosure": "declared_no_ads_and_self_purchased_retail_devices",
+    "disclosure_evidence_url": "https://www.bilibili.com/list/25876945?bvid=BV1LR336sEFX&oid=116981621589924",
+    "scope": "that_video_only_not_automatically_all_current_chart_records"
+  },
   "status": "research_only_methods_pending",
   "records": [
+    {
+      "id": 14290,
+      "brand": "荣耀",
+      "model": "WIN RT",
+      "system_version": "MagicOS 10.0.0.160",
+      "runtime_minutes": 725.99997731453,
+      "rated_energy_wh": 36.88,
+      "evidence_url": "https://www.bilibili.com/video/BV1z83G6hEAj/",
+      "scenario": "mixed_test_5.0",
+      "comparison_enabled": false
+    },
+    {
+      "id": 14291,
+      "brand": "荣耀",
+      "model": "WIN",
+      "system_version": "MagicOS 10.0.0.160",
+      "runtime_minutes": 713.0000255676628,
+      "rated_energy_wh": 36.88,
+      "evidence_url": "https://www.bilibili.com/video/BV1n43G6YEwa/",
+      "scenario": "mixed_test_5.0",
+      "comparison_enabled": false
+    },
     {
       "id": 14292,
       "brand": "红米",
@@ -20,6 +49,28 @@
       "runtime_minutes": 707.0000207150821,
       "rated_energy_wh": 31.85,
       "evidence_url": "https://www.bilibili.com/video/BV1sJ3G6MEJH/",
+      "scenario": "mixed_test_5.0",
+      "comparison_enabled": false
+    },
+    {
+      "id": 14293,
+      "brand": "红米",
+      "model": "Turbo 5 Max",
+      "system_version": "HyperOS 3.0.304.0",
+      "runtime_minutes": 685.9999877727598,
+      "rated_energy_wh": 33.53,
+      "evidence_url": "https://www.bilibili.com/video/BV12A376WEiZ/",
+      "scenario": "mixed_test_5.0",
+      "comparison_enabled": false
+    },
+    {
+      "id": 14295,
+      "brand": "红魔",
+      "model": "11 Pro",
+      "system_version": "RedMagicOS 11.0.23MR1",
+      "runtime_minutes": 680.9999889383932,
+      "rated_energy_wh": 29.66,
+      "evidence_url": "https://www.bilibili.com/video/BV1wMga6WEfg/",
       "scenario": "mixed_test_5.0",
       "comparison_enabled": false
     },
@@ -46,6 +97,17 @@
       "comparison_enabled": false
     },
     {
+      "id": 14298,
+      "brand": "iQOO",
+      "model": "Z10 Turbo+",
+      "system_version": "OriginOS 6 16.1.14.1",
+      "runtime_minutes": 657.0000511586795,
+      "rated_energy_wh": 29.72,
+      "evidence_url": "https://www.bilibili.com/video/BV1JGgX63Erd/",
+      "scenario": "mixed_test_5.0",
+      "comparison_enabled": false
+    },
+    {
       "id": 14299,
       "brand": "一加",
       "model": "Ace6T",
@@ -57,6 +119,17 @@
       "comparison_enabled": false
     },
     {
+      "id": 14300,
+      "brand": "一加",
+      "model": "15T",
+      "system_version": "ColorOS 16.0.8.300",
+      "runtime_minutes": 624.0000079728486,
+      "rated_energy_wh": 27.05,
+      "evidence_url": "https://www.bilibili.com/video/BV1pr336PEr6/",
+      "scenario": "mixed_test_5.0",
+      "comparison_enabled": false
+    },
+    {
       "id": 14304,
       "brand": "OPPO",
       "model": "Find X9 Pro",
@@ -64,6 +137,72 @@
       "runtime_minutes": 599.9999682274752,
       "rated_energy_wh": 27.34,
       "evidence_url": "https://www.bilibili.com/video/BV1VhgC6MELX/",
+      "scenario": "mixed_test_5.0",
+      "comparison_enabled": false
+    },
+    {
+      "id": 14305,
+      "brand": "华为",
+      "model": "Nova 16",
+      "system_version": "HarmonyOS 6.1.0.130",
+      "runtime_minutes": 600.0000442598155,
+      "rated_energy_wh": 25.98,
+      "evidence_url": "https://www.bilibili.com/video/BV1pr336PEth/",
+      "scenario": "mixed_test_5.0",
+      "comparison_enabled": false
+    },
+    {
+      "id": 14306,
+      "brand": "华为",
+      "model": "Nova 16 Pro",
+      "system_version": "HarmonyOS 6.1.0.130",
+      "runtime_minutes": 596.0000026780497,
+      "rated_energy_wh": 25.98,
+      "evidence_url": "https://www.bilibili.com/video/BV16GgX63EeA/",
+      "scenario": "mixed_test_5.0",
+      "comparison_enabled": false
+    },
+    {
+      "id": 14311,
+      "brand": "努比亚",
+      "model": "Z80 Ultra",
+      "system_version": "NebulaAIOS 2.0.26",
+      "runtime_minutes": 577.999994107192,
+      "rated_energy_wh": 26.67,
+      "evidence_url": "https://www.bilibili.com/video/BV1pr336PENj/",
+      "scenario": "mixed_test_5.0",
+      "comparison_enabled": false
+    },
+    {
+      "id": 14316,
+      "brand": "小米",
+      "model": "17T Pro",
+      "system_version": "HyperOS 3.0.308.0",
+      "runtime_minutes": 558.0000478378643,
+      "rated_energy_wh": 25.82,
+      "evidence_url": "https://www.bilibili.com/video/BV1AMga6WEyK/",
+      "scenario": "mixed_test_5.0",
+      "comparison_enabled": false
+    },
+    {
+      "id": 14318,
+      "brand": "OPPO",
+      "model": "Find X9s Pro",
+      "system_version": "ColorOS 16.0.8.306",
+      "runtime_minutes": 552.9999751974544,
+      "rated_energy_wh": 25.64,
+      "evidence_url": "https://www.bilibili.com/video/BV1wkgU6NEHf/",
+      "scenario": "mixed_test_5.0",
+      "comparison_enabled": false
+    },
+    {
+      "id": 14323,
+      "brand": "Realme",
+      "model": "GT8",
+      "system_version": "ColorOS 16.0.5.793",
+      "runtime_minutes": 543.9999739971271,
+      "rated_energy_wh": 26.78,
+      "evidence_url": "https://www.bilibili.com/video/BV1wMga6WEfT/",
       "scenario": "mixed_test_5.0",
       "comparison_enabled": false
     },
@@ -97,6 +236,72 @@
       "runtime_minutes": 533.9999759430459,
       "rated_energy_wh": 18.75,
       "evidence_url": "https://www.bilibili.com/video/BV1AMga6WE6u/",
+      "scenario": "mixed_test_5.0",
+      "comparison_enabled": false
+    },
+    {
+      "id": 14335,
+      "brand": "vivo",
+      "model": "X300 Pro",
+      "system_version": "OriginOS 6 16.0.28.30",
+      "runtime_minutes": 500.99998354675995,
+      "rated_energy_wh": 24.55,
+      "evidence_url": "https://www.bilibili.com/video/BV1Qm356dEDo/",
+      "scenario": "mixed_test_5.0",
+      "comparison_enabled": false
+    },
+    {
+      "id": 14337,
+      "brand": "Realme",
+      "model": "GT8 Pro",
+      "system_version": "ColorOS 16.0.5.704",
+      "runtime_minutes": 499.0000163934096,
+      "rated_energy_wh": 25.9,
+      "evidence_url": "https://www.bilibili.com/video/BV1Xn336mEta/",
+      "scenario": "mixed_test_5.0",
+      "comparison_enabled": false
+    },
+    {
+      "id": 14352,
+      "brand": "苹果",
+      "model": "iPhone 17 Pro",
+      "system_version": "iOS 26.5 RC",
+      "runtime_minutes": 438.9999452041505,
+      "rated_energy_wh": 15.53,
+      "evidence_url": "https://www.bilibili.com/video/BV1U3gb69EvL/",
+      "scenario": "mixed_test_5.0",
+      "comparison_enabled": false
+    },
+    {
+      "id": 14353,
+      "brand": "三星",
+      "model": "S26 Ultra",
+      "system_version": "OneUI 8.5",
+      "runtime_minutes": 434.9999978640657,
+      "rated_energy_wh": 18.94,
+      "evidence_url": "https://www.bilibili.com/video/BV1qg336sEdZ/",
+      "scenario": "mixed_test_5.0",
+      "comparison_enabled": false
+    },
+    {
+      "id": 14357,
+      "brand": "三星",
+      "model": "S25 Ultra",
+      "system_version": "OneUI 8.5",
+      "runtime_minutes": 406.00000960481213,
+      "rated_energy_wh": 18.84,
+      "evidence_url": "https://www.bilibili.com/video/BV1qg336sEnb/",
+      "scenario": "mixed_test_5.0",
+      "comparison_enabled": false
+    },
+    {
+      "id": 14363,
+      "brand": "谷歌",
+      "model": "Pixel 10 Pro XL",
+      "system_version": "Android 16",
+      "runtime_minutes": 351.00002193820177,
+      "rated_energy_wh": 19.76,
+      "evidence_url": "https://www.bilibili.com/video/BV1pz336vEqd/",
       "scenario": "mixed_test_5.0",
       "comparison_enabled": false
     }
