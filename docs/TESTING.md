@@ -379,3 +379,11 @@ After the approved branch was locally synchronized to `D:/AndroidPersonalAgent`,
 - Node参考审核20项及产物一致性通过；Python离线评测25项通过。沙箱临时文件权限导致的工具测试失败在获准完整执行环境中重跑通过，未改变原子替换或测试逻辑绕过。
 - 参考资源70条研究、0条批准可用；聊天只有基准可用状态，运行时匹配模块已测，用户场景数值比较待接入。协议模拟不等于真实模型；仪器测试未运行，vivo/iQOO、普通用户理解、跨轮对象与120场景冻结集待验收/后续实现。
 - 0.3.1正式包SHA256保持676C10DB59EDCBCD0668BFF5DCDCCC55795101D4D51BFB9AFE63C180274F9E03。独立0.3.2开发包刷新，未安装或发布。完整阶段状态见当前实施记录。
+
+
+### 长期路线首批：对象与人工评测绑定（2026-10-12）
+
+- 点名应用按各子问题的实际标签/包名/UID选择；整机均值不能代答应用速率。同名分身不合并，共享UID全组多行不一致保持待核对，QQ音乐/QQ、OEM相机、同句补问、纠正和无标点动作隔离有反例。通用口语与跨轮仍非完整实现。
+- 全量命令testDebugUnitTest lintDebug lintRelease assembleDebug assembleDebugAndroidTest --offline --no-daemon --console=plain成功，设置APA_K60_TEST_REPORT：843 JVM，0失败/错误/跳过，原K60实际8.117秒；Lint各0错误33警告，开发/仪器编译成功。Python35和Node20通过，参考产物检查通过。
+- 全量后单独执行DiagnosisBaselineExportTest，实际导出24条LOCAL/synthetic同组development，验证元数据通过，空人工审稿为24待审0通过。捕获不是120基础场景或真实模型结果。审稿绑定runId+完整输出哈希，原始/显示分开，MODEL不得混入LOCAL。
+- 独立复核两轮阻断精确反例已闭环。开发包独立留存，正式包哈希未变；未安装/公开发布，未运行真机仪器或云模型。源码提交cb5ff55；样本/完整语义集合和余下路线继续待做。
