@@ -27,6 +27,9 @@ class RealK60OutputAcceptanceTest {
         val window = snapshot.system.batteryDrainWindow!!
         assertEquals(962.0, window.drainMah, 0.0)
         assertEquals(1006.0, window.drainUpperMah, 0.0)
+        val evidence = com.aegis.apa.tool.evidence.PowerEvidenceAdapter.from(snapshot)
+        assertEquals(com.aegis.apa.model.evidence.NumericEvidence(962.0,1006.0,com.aegis.apa.model.evidence.EvidenceUnit.MAH),
+            evidence.facts.single { it.metric==com.aegis.apa.model.evidence.EvidenceMetric.WINDOW_DRAIN }.value)
         for (language in AppLanguage.entries) {
             val answer = LocalPowerAnswerBuilder.build(snapshot,
                 if (language == AppLanguage.EN) "Is my battery drain rate normal?" else "今天耗电快不快", language)
