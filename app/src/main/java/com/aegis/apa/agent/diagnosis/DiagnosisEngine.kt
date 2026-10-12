@@ -1,0 +1,57 @@
+package com.aegis.apa.agent.diagnosis
+
+import com.aegis.apa.agent.LocalPowerAnswerBuilder
+import com.aegis.apa.localization.AppLanguage
+import com.aegis.apa.model.PowerDiagnosticSnapshot
+import com.aegis.apa.model.evidence.*
+import com.aegis.apa.tool.evidence.PowerEvidenceAdapter
+import java.util.UUID
+
+object DiagnosisEngine {
+    fun prepare(snapshot:PowerDiagnosticSnapshot,question:String,language:AppLanguage):DiagnosisRequest {
+        val evidence=PowerEvidenceAdapter.from(snapshot)
+        val plan=QuestionPlanner.plan(question)
+        val en=language==AppLanguage.EN
+        fun text(zh:String,english:String)=if(en) english else zh
+        val claims=plan.questions.mapIndexed { i,q->
+            val metrics=when(q.topic) {
+                DiagnosisTopic.DRAIN_RATE,DiagnosisTopic.RUNTIME->setOf(EvidenceMetric.DRAIN_RATE,EvidenceMetric.PERCENT_RATE,EvidenceMetric.WINDOW_DURATION,EvidenceMetric.WINDOW_CAPACITY,EvidenceMetric.WINDOW_DRAIN)
+                DiagnosisTopic.TOTAL_CONSUMPTION->setOf(EvidenceMetric.APP_TOTAL,EvidenceMetric.WINDOW_DRAIN,EvidenceMetric.WINDOW_DURATION)
+                DiagnosisTopic.BACKGROUND_CONSUMPTION->setOf(EvidenceMetric.APP_BACKGROUND,EvidenceMetric.APP_TOTAL,EvidenceMetric.WINDOW_DURATION)
+                DiagnosisTopic.BACKGROUND_RISK->setOf(EvidenceMetric.APP_BACKGROUND,EvidenceMetric.APP_TOTAL,EvidenceMetric.WAKELOCK_DURATION,EvidenceMetric.WAKEUPS,EvidenceMetric.ALARMS,EvidenceMetric.JOBS)
+                else->emptySet()
+            }
+            val facts=evidence.facts.filter { it.metric in metrics && it.state==EvidenceState.PRESENT }
+            val body=when(q.topic) {
+                DiagnosisTopic.DRAIN_RATE->LocalPowerAnswerBuilder.build(snapshot,if(en) "Is my battery drain rate normal?" else "今天耗电快不快",language)
+                DiagnosisTopic.RUNTIME->if(plan.continuousUsage) text(
+                    "这份累计耗电包含待机，不能算出还能连续看视频或游戏多久；需要相应连续使用场景的独立观察。",
+                    "This cumulative window includes standby; it cannot predict remaining continuous video or gaming time. A separate observation for that scenario is needed.")
+                    else LocalPowerAnswerBuilder.build(snapshot,if(en) "How long will my battery last?" else "预计续航多久",language)
+                DiagnosisTopic.TOTAL_CONSUMPTION->LocalPowerAnswerBuilder.build(snapshot,if(en) "Which app uses the most battery?" else "哪个应用最费电",language)
+                DiagnosisTopic.BACKGROUND_CONSUMPTION->LocalPowerAnswerBuilder.build(snapshot,if(en) "Which app uses the most battery in the background?" else "后台哪个应用耗电最多",language)
+                DiagnosisTopic.BACKGROUND_RISK->LocalPowerAnswerBuilder.build(snapshot,if(en) "Which app causes background battery drain?" else "哪个应用后台耗电",language)
+                DiagnosisTopic.BATTERY_HEALTH->LocalPowerAnswerBuilder.build(snapshot,question,language)
+                DiagnosisTopic.ACTION->text("耗电排名不等于异常；仅凭这份估算不能决定关闭或限制某应用。已有风险和建议应按各自证据核对。",
+                    "A consumption ranking does not prove an anomaly or justify stopping or restricting an app. Check any existing risk and advice against its own evidence.")
+                DiagnosisTopic.MEMORY->text("这份耗电证据没有内存占用及卡顿原因的有效测量，不能用耗电量判断内存问题。",
+                    "This drain evidence has no valid memory-usage or lag measurement; battery consumption cannot diagnose a memory issue.")
+                DiagnosisTopic.STORAGE->text("这份耗电证据不能判断存储空间问题，需要本机可用空间等存储数据。",
+                    "This drain evidence cannot diagnose storage issues; device storage measurements are needed.")
+                DiagnosisTopic.HARDWARE->text("这份耗电证据不能确认硬件厂商或规格；应以设备页已读取的硬件字段及其来源为准，不按型号猜测。",
+                    "This drain evidence cannot identify hardware vendors or specifications; use the device page's measured fields and sources, not model-based guesses.")
+                DiagnosisTopic.HEAT->text("耗电量不能确认发热原因；需要温度传感器、充电状态和使用负载背景，单次读数不能判定故障。",
+                    "Battery consumption cannot establish a heat cause; sensor, charging and workload context are required. One reading cannot establish a fault.")
+                DiagnosisTopic.OTHER->LocalPowerAnswerBuilder.build(snapshot,question,language)
+            }
+            val support=when {
+                q.topic==DiagnosisTopic.RUNTIME && plan.continuousUsage->DiagnosisSupport.NOT_COMPARABLE
+                facts.isEmpty()->DiagnosisSupport.INSUFFICIENT
+                evidence.conflicts.isNotEmpty()->DiagnosisSupport.CONFLICTING
+                else->DiagnosisSupport.PARTIAL
+            }
+            DiagnosisClaim("c${i+1}",q.id,q.topic,support,body,facts.map { it.id },listOf("limit:${q.id}"))
+        }
+        return DiagnosisRequest(UUID.randomUUID().toString(),evidence,plan,language,claims)
+    }
+}

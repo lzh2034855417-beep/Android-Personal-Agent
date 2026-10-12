@@ -32,6 +32,16 @@ object AppPowerRanking {
     internal fun comparableApps(snapshot: PowerDiagnosticSnapshot) = measuredRows(snapshot).filter {
         !isGroup(it) && PowerEvidenceConsistency.issue(it, snapshot.system.batteryDrainWindow) == null
     }
+    internal fun comparableBackgroundApps(snapshot:PowerDiagnosticSnapshot):List<AppPowerEvidence> = snapshot.apps
+        .filter { it.backgroundPowerMah?.let { v->v.isFinite() && v>0 }==true }
+        .withIndex().groupBy { (index,app)->app.uid?.let { "uid:$it" } ?: "unknown:$index" }
+        .values.map { entries->
+            val rows=entries.map { it.value }
+            rows.maxBy { it.backgroundPowerMah!! }.copy(
+                packageNames=rows.flatMap { it.packageNames }.distinct(),displayNames=rows.flatMap { it.displayNames }.distinct(),
+                sharedUid=rows.any { it.sharedUid } || rows.flatMap { it.packageNames }.distinct().size>1)
+        }.filter { !isGroup(it) && PowerEvidenceConsistency.issue(it,snapshot.system.batteryDrainWindow)==null }
+        .sortedWith(compareByDescending<AppPowerEvidence> { it.backgroundPowerMah }.thenBy { it.uid ?: Int.MAX_VALUE })
 
     fun build(snapshot: PowerDiagnosticSnapshot, language: AppLanguage): String {
         val english = language == AppLanguage.EN

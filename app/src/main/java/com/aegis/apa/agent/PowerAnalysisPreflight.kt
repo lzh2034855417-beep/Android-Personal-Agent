@@ -16,6 +16,14 @@ data class PowerQuestionSignals(
 )
 
 object PowerAnalysisPreflight {
+    fun asksBackgroundConsumptionRanking(question:String):Boolean {
+        val q=question.trim().lowercase()
+        val background=listOf("后台","background").any(q::contains)
+        val power=listOf("耗电","费电","电量","battery","power").any(q::contains)
+        val rank=listOf("最多","最费电","最耗电","排行","排名","most","highest","ranking").any(q::contains)
+        val target=listOf("谁","哪个","哪些","排行","排名","which","what","ranking").any(q::contains)
+        return background && power && rank && target
+    }
     fun asksConsumptionRanking(question: String): Boolean {
         val q = question.trim().lowercase()
         if (listOf("后台", "background").any(q::contains)) return false
@@ -95,7 +103,7 @@ object PowerAnalysisPreflight {
         val asksAboutSpeed = normalized.contains("快") &&
             listOf("耗电", "掉电", "电量", "电池").any(normalized::contains)
             || normalized.contains("fast") && hasDrainContext
-        val asksAttribution = asksConsumptionRanking(question) || (hasDrainContext || quantitativeDrop) && hasAttributionCue
+        val asksAttribution = asksConsumptionRanking(question) || asksBackgroundConsumptionRanking(question) || (hasDrainContext || quantitativeDrop) && hasAttributionCue
         val asksRate = quantitativeDrop || hasDrainContext && (
             explicitRateMarkers.any(normalized::contains) || englishRateMarkers.any(normalized::contains) || asksAboutSpeed ||
                 barePowerComplaint && !hasAppSpecificCue

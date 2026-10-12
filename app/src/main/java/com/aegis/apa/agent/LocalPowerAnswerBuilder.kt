@@ -26,6 +26,7 @@ object LocalPowerAnswerBuilder {
         val window = snapshot.system.batteryDrainWindow?.takeIf(::validWindow)
         val isRate = intent == PowerQuestionIntent.DRAIN_RATE || (intent == PowerQuestionIntent.OTHER && asksRuntime(question))
         val asksConsumption = PowerAnalysisPreflight.asksConsumptionRanking(question)
+        val asksBackground = PowerAnalysisPreflight.asksBackgroundConsumptionRanking(question)
         val parts = mutableListOf<String>()
         if (isRate) {
             if (window == null) {
@@ -64,6 +65,22 @@ object LocalPowerAnswerBuilder {
                 parts += text("耗电最多不等于异常；共享／系统组和统计口径冲突项另列，不拆给某个应用。",
                     "Highest consumption does not prove an anomaly; shared/system groups and conflicting estimates are listed separately, not assigned to an app.")
             }
+        } else if (asksBackground) {
+            val apps=AppPowerRanking.comparableBackgroundApps(snapshot)
+            val highest=apps.firstOrNull()?.backgroundPowerMah
+            if(highest==null) parts+=text("暂无可归属到单个应用的有效后台耗电估算；不能用总耗电或唤醒次数代替后台耗电。",
+                "No usable app-level background estimate is available; total consumption or wakeup counts cannot substitute for background consumption.")
+            else {
+                val tied=apps.takeWhile { it.backgroundPowerMah==highest }
+                val names=tied.take(3).joinToString(text("、",", ")) { "${it.displayNames.firstOrNull() ?: it.packageNames.first()} (UID ${it.uid ?: "?"})" }
+                val extra=if(tied.size>3) text("等 ${tied.size} 项"," and ${tied.size-3} others") else ""
+                parts+=text("可归属到单个应用的后台估算耗电${if(tied.size>1) "并列" else ""}最多的是 $names$extra：${decimal(highest)} mAh${if(tied.size>1) "（各）" else ""}。",
+                    "$names$extra ${if(tied.size>1) "tie for" else "has"} the highest app-level background estimate: ${decimal(highest)} mAh${if(tied.size>1) " each" else ""}.")
+                parts+=text("后台耗电最多不等于异常；共享／系统组及口径冲突不拆给某应用，也不把状态计时当作完整后台运行时长。",
+                    "Highest background consumption does not prove an anomaly; shared/system groups and conflicts are not assigned to an app, and state timing is not total background runtime.")
+                parts+=if(window!=null) text("这是自上次充满后的统计，不代表今天全天。","This is since the last full charge, not today's full day.")
+                    else text("报告窗口未确认，不能代表今天的后台耗电。","The report window is unconfirmed; it cannot represent today's background usage.")
+            }
         } else if (intent == PowerQuestionIntent.ATTRIBUTION) {
             val candidates = snapshot.localVerdict?.backgroundSuspects.orEmpty()
             val candidate = candidates.firstOrNull()
@@ -88,7 +105,7 @@ object LocalPowerAnswerBuilder {
             text("；这些估算不能用于认定应用异常${if (conflicts.size > 1) "，另有 ${conflicts.size - 1} 项冲突见详情" else ""}。",
                 "; these estimates cannot establish an app anomaly${if (conflicts.size > 1) "; ${conflicts.size - 1} more conflicts are in details" else ""}.")
         // A rate question still retains an existing risk warning without turning it into attribution.
-        if ((isRate || asksConsumption) && snapshot.localVerdict?.backgroundSuspects?.isNotEmpty() == true) parts += text(
+        if ((isRate || asksConsumption || asksBackground) && snapshot.localVerdict?.backgroundSuspects?.isNotEmpty() == true) parts += text(
             "报告还列有待核查的后台风险，见详情；它们尚不是已确认的耗电原因。",
             "The report also contains background risks to check in details; these are not confirmed drain causes.")
         return parts.joinToString("\n")
