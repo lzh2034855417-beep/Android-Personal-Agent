@@ -33,3 +33,13 @@ E02: 作者输入/真值条目落地；独立人工批准pending。E03: 分组�
 最终testDebugUnitTest lintDebug lintRelease assembleDebug assembleDebugAndroidTest --offline --no-daemon --console=plain成功，APA_K60_TEST_REPORT已设置：855 JVM、0失败/错误/跳过，原始K60实际8.127秒；Debug/Release Lint各0错误33警告，开发/仪器编译成功。Python46、Node20在同一轮第二批实际通过，Q03未改这些工具，未额外重复跑。
 仅完成受限当前对象上下文，不是完整自然语言多轮：有限前缀识别、当前单一UID、未实现Q04声明/场景时间图或通用歧义推理。既有裸“微信后台耗电最多吗”仍被旧planner判RISK，后续Q01规划改善；测试用已支持的“后台耗电排行”验证Q03指标继承，不声称裸问法已修。
 用户明确“5小时额度剩余20%收尾”，停止开新任务。保留E02逐例独立批准、E03实际冻结、E05真实运行、Q04以及实机/仪器验收pending。未云调用、未安装、未公开发布，正式0.3.1哈希再次核对不变。
+
+## 第四批：Q04类型化口述、纠正与观察窗口（2026-10-12）
+
+新增UserDeclaration有限规则解析，充电/场景、NOW/OBSERVATION/REPORT/UNKNOWN范围、纠正/撤回与版本单独保存；模型附件仅带枚举与窗口标识，不把口述写成报告/传感器事实。声明候选随Context prepare/commit和ViewModel generation/serial/revision接受；取消、旧请求和换报告不回写。声明回复保留上次明确应用对象。
+当前充电不否定Bug Report自上次充满后的电池运行累计；视频/游戏口述不启用外部测评比较，当前场景续航问法不以包含待机的累计外推冒充连续游戏/剩余时长。问题、假设、引用、转述和未明确否定不触发肯定充电判定；覆盖Unicode英文缩写及中文分离否定。
+明确观察期间充过电只作废绑定粗观察窗口，并保留USER_DECLARATION来源；处理中完成同一窗口仍可匹配，新窗口不被旧声明污染。撤回不能恢复无效窗口或抹除真实充电。活动观察及完成结果在SavedState/检查点恢复中保留口述来源，失效报告不再同时写“用户确认未充电”。未改原始报告或传感器检查点事实。
+独立复核提出的精确路径已补失败回归并修复，最终静态复核无剩余P1/P2。有限规则不能代表任意口语覆盖。当前仅接入附系统报告聊天及其捕获粗观察；无报告聊天、真实模型、Android仪器、vivo/iQOO与普通用户理解验收仍待推进。Q04核心路径完成，不代表长期48项完成。
+最终testDebugUnitTest lintDebug lintRelease assembleDebug assembleDebugAndroidTest --offline --no-daemon --console=plain成功；APA_K60_TEST_REPORT已设置：878 JVM，0失败/错误/跳过，私有K60生产解析实际8.567秒。Debug/Release Lint各0错误33警告，开发与仪器APK编译成功。Python46、Node20、语料生成一致性及参考审计检查均通过；70研究记录、0启用，未把待审数据当基准。
+开发APK SHA256 14EA35B0D7538B9145712C83E4B051939D4DE3029998EDE19B10956E21D8ADA0，根目录开发包及sha256已刷新；正式0.3.1再次核对676C10DB59EDCBCD0668BFF5DCDCCC55795101D4D51BFB9AFE63C180274F9E03不变。未安装/公开发布/推送，未调用真实云模型，未执行Android仪器。
+额度阶段快照：5小时和周均剩约47%，未操作重置。下一步优先无报告聊天的声明接入、独立真值审阅及真实模型运行器；真实OEM报告仍等用户测试样本，不伪造覆盖。

@@ -1099,6 +1099,8 @@ class MainActivity : ComponentActivity() {
                                     rootAccessState == RootAccessState.UNKNOWN,
                                 onAnalyze = { question, attachedReportLabel, attachedPowerDiagnosticReport ->
                                     val capturedDiagnostic = powerDiagnostic?.takeIf { attachedPowerDiagnosticReport != null }
+                                    val capturedObservation=session.batteryObservationResult.value
+                                    val capturedObservationStart=session.batteryObservationStart.value
                                     if(capturedDiagnostic==null) session.diagnosisConversation.clear()
                                     chatMessages = chatMessages + AgentConversationMessage(
                                         role = MessageRole.USER, content = question, attachedReportLabel = attachedReportLabel
@@ -1110,7 +1112,8 @@ class MainActivity : ComponentActivity() {
                                             var diagnosisPending:com.aegis.apa.agent.diagnosis.DiagnosisConversationContext.Pending?=null
                                             val attachedLocalContent = capturedDiagnostic?.let { captured ->
                                                 withContext(Dispatchers.Default) {
-                                                    diagnosisPending=session.diagnosisConversation.prepare(captured,question,appLanguage)
+                                                    diagnosisPending=session.diagnosisConversation.prepare(captured,question,appLanguage,
+                                                        observation=capturedObservation,activeObservation=capturedObservationStart)
                                                     val prepared=diagnosisPending!!.request
                                                     (if(com.aegis.apa.agent.diagnosis.DiagnosisEngine.supportsStructured(prepared)) prepared.renderLocal()
                                                     else com.aegis.apa.agent.LocalPowerAnswerBuilder.build(captured,question,appLanguage)) +
@@ -1176,6 +1179,8 @@ class MainActivity : ComponentActivity() {
                                     )
                                     val generation = session.beginAnalysis(online = true)
                                     val capturedDiagnostic = powerDiagnostic?.takeIf { attachedPowerDiagnosticReport != null }
+                                    val capturedObservation=session.batteryObservationResult.value
+                                    val capturedObservationStart=session.batteryObservationStart.value
                                     if(capturedDiagnostic==null) session.diagnosisConversation.clear()
                                     val cancellation = com.aegis.apa.agent.CloudRequestCancellation { close ->
                                         apaApplication.requestCleanupScope.launch { close() }
@@ -1201,7 +1206,8 @@ class MainActivity : ComponentActivity() {
                                                         com.aegis.apa.agent.reference.ApprovedReferenceCatalog.parse(com.aegis.apa.agent.CloudResponseReader.read(it))
                                                     }
                                                 }.getOrNull() ?: com.aegis.apa.agent.reference.ApprovedReferenceCatalog.UNAVAILABLE
-                                                diagnosisPending=capturedDiagnostic?.let { session.diagnosisConversation.prepare(it,question,appLanguage,references) }
+                                                diagnosisPending=capturedDiagnostic?.let { session.diagnosisConversation.prepare(it,question,appLanguage,references,
+                                                    observation=capturedObservation,activeObservation=capturedObservationStart) }
                                                 CloudLlmProvider.analyze(
                                                     context = fresh?.toDeviceContext().takeIf { effectiveLevel != null },
                                                     userQuestion = question,

@@ -12,8 +12,11 @@ class DiagnosisClaim(val id:String,val questionId:String,val topic:DiagnosisTopi
     val allowedNoteIds=evidenceList(allowedNoteIds)
 }
 class DiagnosisRequest(val requestId:String,val evidence:DiagnosisEvidenceBundle,val plan:DiagnosisQuestionPlan,
-    val language:AppLanguage,claims:List<DiagnosisClaim>,val references:ApprovedReferenceCatalog=ApprovedReferenceCatalog.UNAVAILABLE) {
+    val language:AppLanguage,claims:List<DiagnosisClaim>,val references:ApprovedReferenceCatalog=ApprovedReferenceCatalog.UNAVAILABLE,
+    declarations:List<UserDeclaration> = emptyList()) {
     val claims=evidenceList(claims)
+    val declarations=evidenceList(declarations)
+    val declarationRevision get()=UserDeclarationPolicy.revision(declarations)
     val bundleRevision get()=evidence.revision
     fun renderLocal():String=claims.joinToString("\n\n") { it.text }
 }

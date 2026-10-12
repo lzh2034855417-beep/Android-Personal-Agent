@@ -72,6 +72,7 @@ class MainSessionViewModel(
     val powerDiagnosticState = mutableStateOf<PowerDiagnosticUiState>(PowerDiagnosticUiState.Idle)
     val reportImportStatus = mutableStateOf<String?>(null)
     private var chargingObserved = false
+    private var chargingDeclaredByUser = false
     private var observationContinuity = BatteryObservationContinuity.PROCESS_OBSERVED
     private var persistentCheckpointReconciled = false
     val batteryObservationStart = mutableStateOf<BatteryObservationPoint?>(null)
@@ -223,6 +224,8 @@ class MainSessionViewModel(
         batteryObservationStart.value = point
         batteryObservationResult.value = null
         chargingObserved = false
+        chargingDeclaredByUser = false
+        savedStateHandle.remove<String>(ACTIVE_USER_DECLARED_WINDOW_KEY)
         observationContinuity = BatteryObservationContinuity.PROCESS_OBSERVED
         saveObservationResult(null)
         batteryObservationNotice.value = observationStartedNotice()
@@ -240,7 +243,7 @@ class MainSessionViewModel(
             point,
             chargingObserved = chargingObserved || userReportedCharging,
             continuity = observationContinuity
-        )
+        ).copy(userDeclaredCharging=chargingDeclaredByUser || userReportedCharging)
         val canContinue = result.validity in setOf(
             BatteryObservationValidity.MISSING_BATTERY_LEVEL,
             BatteryObservationValidity.TOO_SHORT,
@@ -276,12 +279,16 @@ class MainSessionViewModel(
         if (point == null) {
             batteryObservationStart.value = null
             chargingObserved = false
+            chargingDeclaredByUser = false
+            savedStateHandle.remove<String>(ACTIVE_USER_DECLARED_WINDOW_KEY)
             observationContinuity = BatteryObservationContinuity.PROCESS_OBSERVED
             return
         }
         batteryObservationStart.value = point.copy(elapsedRealtimeMillis = null)
         batteryObservationResult.value = null
         chargingObserved = chargingWasObserved
+        chargingDeclaredByUser = savedStateHandle.get<String>(ACTIVE_USER_DECLARED_WINDOW_KEY)==com.aegis.apa.agent.diagnosis.UserDeclarationPolicy.windowId(point)
+        chargingObserved = chargingObserved || chargingDeclaredByUser
         observationContinuity = BatteryObservationContinuity.USER_CONFIRMED_AFTER_RESTORE
         saveObservationResult(null)
         batteryObservationNotice.value = if (chargingWasObserved) {
@@ -296,6 +303,8 @@ class MainSessionViewModel(
         batteryObservationResult.value = null
         batteryObservationNotice.value = null
         chargingObserved = false
+        chargingDeclaredByUser = false
+        savedStateHandle.remove<String>(ACTIVE_USER_DECLARED_WINDOW_KEY)
         observationContinuity = BatteryObservationContinuity.PROCESS_OBSERVED
         saveObservationResult(null)
     }
@@ -312,6 +321,25 @@ class MainSessionViewModel(
             if(diagnostic!=null) {
                 val current=powerDiagnostic.value ?: return
                 if(!diagnosisConversation.commit(diagnostic,current)) return
+                val userCharged=diagnostic.updates.any { it.kind==com.aegis.apa.agent.diagnosis.DeclarationKind.CHARGING &&
+                    it.scope==com.aegis.apa.agent.diagnosis.DeclarationScope.OBSERVATION && it.value==com.aegis.apa.agent.diagnosis.DeclarationValue.YES }
+                if(userCharged) {
+                    val result=batteryObservationResult.value
+                    if(result!=null && (result===diagnostic.observation || diagnostic.activeObservation!=null && result.start===diagnostic.activeObservation) && result.isUsableEvidence) {
+                        batteryObservationResult.value=result.copy(validity=BatteryObservationValidity.CHARGING_DURING_OBSERVATION,
+                            drainPercentPerHour=null,userDeclaredCharging=true)
+                        saveObservationResult(batteryObservationResult.value)
+                        batteryObservationNotice.value=if(appLanguage==AppLanguage.EN) "Your declaration of charging invalidated this rough observation; the report's independent statistics remain unchanged."
+                            else "依据你口述的观察期间充电，这段粗观察已作废；系统报告的独立统计未改写。"
+                    }
+                    if(diagnostic.activeObservation!=null && batteryObservationStart.value===diagnostic.activeObservation) {
+                        chargingDeclaredByUser=true
+                        savedStateHandle[ACTIVE_USER_DECLARED_WINDOW_KEY]=com.aegis.apa.agent.diagnosis.UserDeclarationPolicy.windowId(diagnostic.activeObservation)
+                        markBatteryObservationChargingObserved()
+                        batteryObservationNotice.value=if(appLanguage==AppLanguage.EN) "You reported charging during this observation; its unplugged assumption is invalid."
+                            else "你口述这段观察期间充过电；未充电观察条件已失效。"
+                    }
+                }
             }
             messages.value = messages.value + message
         }
@@ -351,6 +379,7 @@ class MainSessionViewModel(
             ?: analyzed.validity
         return analyzed.copy(
             validity = persistedValidity,
+            userDeclaredCharging = savedStateHandle.get<Boolean>(RESULT_USER_DECLARED_CHARGING_KEY) ?: false,
             drainPercentPerHour = analyzed.drainPercentPerHour.takeIf {
                 persistedValidity == BatteryObservationValidity.VALID
             }
@@ -394,6 +423,8 @@ class MainSessionViewModel(
             savedStateHandle[RESULT_CONTINUITY_KEY] = result.continuity.name
         }
         if (result == null) savedStateHandle.remove<String>(RESULT_CONTINUITY_KEY)
+        if(result==null) savedStateHandle.remove<Boolean>(RESULT_USER_DECLARED_CHARGING_KEY)
+        else savedStateHandle[RESULT_USER_DECLARED_CHARGING_KEY]=result.userDeclaredCharging
     }
 
     private fun observationStartedNotice(): String =
@@ -409,6 +440,8 @@ class MainSessionViewModel(
         const val RESULT_END_PREFIX = "battery_observation_result_end"
         const val RESULT_VALIDITY_KEY = "battery_observation_result_validity"
         const val RESULT_CONTINUITY_KEY = "battery_observation_result_continuity"
+        const val RESULT_USER_DECLARED_CHARGING_KEY = "battery_observation_user_declared_charging"
+        const val ACTIVE_USER_DECLARED_WINDOW_KEY = "battery_observation_user_declared_window"
     }
 }
 

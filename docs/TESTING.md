@@ -395,3 +395,10 @@ After the approved branch was locally synchronized to `D:/AndroidPersonalAgent`,
 - 当前单一明确UID的指代接本地/云同一契约；六指标保持；未绑定澄清；清空、取消、换报告、可变集合版本变化和旧serial防串。独立复核重要问题闭环。
 - 全量855 JVM，0失败/错误/跳过；原始K60验收实际8.127秒。Lint Debug/Release各0错误33警告，Debug/AndroidTest APK编译成功。未运行Android仪器或实际在线模型。
 - 开发APK刷新并保存校验值，正式0.3.1哈希676C10DB59EDCBCD0668BFF5DCDCCC55795101D4D51BFB9AFE63C180274F9E03保持不变。未安装/发布。完整跨轮语言与Q04等仍待实现。
+
+### Q04 用户口述与观察窗口（2026-10-12）
+
+- 类型化充电/场景声明与纠正、撤回接入附系统报告聊天，用户口述独立于报告/传感器事实；取消、换报告、旧请求与新粗观察窗口防串。当前充电保留累计报告速率，游戏/视频声明不作为实测或测评比较依据。
+- 23项新增JVM回归覆盖否定、问题/假设/引述、口述范围、异步窗口完成/替换、撤回、SavedState与活动检查点恢复。独立静态复核提出路径已闭环；有限句式和附报告范围仍有明确限制。
+- 设置APA_K60_TEST_REPORT后全量testDebugUnitTest lintDebug lintRelease assembleDebug assembleDebugAndroidTest --offline --no-daemon --console=plain成功：878 JVM，0失败/错误/跳过，原始K60实际8.567秒；Lint Debug/Release各0错误33警告，Debug及AndroidTest APK编译成功。Python46、Node20、语料产物一致性与参考审核检查通过。
+- 无报告聊天、真实在线模型、Android仪器和vivo/iQOO实机待验证。研究资源70条、0启用，不宣称外部基准已可比较。独立开发APK SHA256 14EA35B0D7538B9145712C83E4B051939D4DE3029998EDE19B10956E21D8ADA0；正式0.3.1哈希再次核对不变，未安装或发布。
