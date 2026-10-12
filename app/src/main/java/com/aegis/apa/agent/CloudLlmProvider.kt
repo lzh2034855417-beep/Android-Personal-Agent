@@ -332,6 +332,7 @@ object CloudLlmProvider {
         cancellation: CloudRequestCancellation = CloudRequestCancellation(),
         diagnosticSnapshot: PowerDiagnosticSnapshot? = null,
         referenceCatalog: ApprovedReferenceCatalog = ApprovedReferenceCatalog.UNAVAILABLE,
+        diagnosticRequest: com.aegis.apa.agent.diagnosis.DiagnosisRequest? = null,
         transport: (CloudProviderConfig, StoredApiKey, String, CloudRequestCancellation) -> String = CloudHttpTransport::post
     ): AgentReport {
         cancellation.ensureActive()
@@ -345,7 +346,9 @@ object CloudLlmProvider {
         val adviceScope = AdviceCapabilityPolicy.cloudAdviceScope(selectedLevel, hasDeviceEvidence)
         val deviceAdviceMode = adviceScope != CloudAdviceScope.GENERAL
         val prepared = diagnosticSnapshot?.takeIf { powerDiagnosticReport != null }?.let {
-            DiagnosisEngine.prepare(it,userQuestion,language,referenceCatalog)
+            diagnosticRequest?.takeIf { request->request.plan.originalQuestion==userQuestion && request.language==language &&
+                request.bundleRevision==com.aegis.apa.tool.evidence.PowerEvidenceAdapter.from(it).revision }
+                ?: DiagnosisEngine.prepare(it,userQuestion,language,referenceCatalog)
         }?.takeIf(DiagnosisEngine::supportsStructured)
         val contractPayload = prepared?.let(DiagnosisPayload::build)
         if (prepared != null && contractPayload == null) return AgentReport(prepared.renderLocal(),emptyList(),

@@ -23,3 +23,13 @@ corpus.py支持source lineage/相同输入跨split拦截、模型导出不含ora
 Python全量46通过，Node20通过，generator --check与full validate通过；独立只读复核工具和抽样未见P1/P2，不能当作120条人工真值批准。CI增加产物一致性和完整结构检查，远端未运行。本批无Android产品改动，无需重跑既有843 JVM或刷新APK。
 E02: 作者输入/真值条目落地；独立人工批准pending。E03: 分组、版本和冻结门控完成；保留集真正冻结/验收pending。真实OEM样本与E05运行器仍pending。
 阶段额度：周剩约56%，五小时剩约24%；没有操作重置。
+
+
+## 第三批：Q03受限跨轮对象（2026-10-12）
+
+新增DiagnosisConversationContext，保留明确单一应用UID及当前Snapshot引用/revision/指标，不从持久化聊天或自由模型文本推断身份。prepare只产生候选token；ViewModel先校验generation/serial/当前Snapshot内容版本，再提交绑定和显示答案。取消丢候选保留上个已显示绑定；清空和报告替换清除；无附件请求清除。重启不恢复绑定，旋转在ViewModel内保留当前状态。
+指代未明确或同名分身/共享组时澄清，不选排行第一；明确对象的“它呢”保留速度/续航/总量/后台量/后台风险/动作六指标，中英文与连续续问有回归；条件安全问法不被对象澄清覆盖。
+独立复核找到指标模板、带前缀指代、先显示后拒绝版本、ACTION模板剪掉UID；对应反例均先失败后修复闭环。测试首次字段名误写sampledAt编译失败已更正为sampledAtInstant；没有把编译失败当行为验收。
+最终testDebugUnitTest lintDebug lintRelease assembleDebug assembleDebugAndroidTest --offline --no-daemon --console=plain成功，APA_K60_TEST_REPORT已设置：855 JVM、0失败/错误/跳过，原始K60实际8.127秒；Debug/Release Lint各0错误33警告，开发/仪器编译成功。Python46、Node20在同一轮第二批实际通过，Q03未改这些工具，未额外重复跑。
+仅完成受限当前对象上下文，不是完整自然语言多轮：有限前缀识别、当前单一UID、未实现Q04声明/场景时间图或通用歧义推理。既有裸“微信后台耗电最多吗”仍被旧planner判RISK，后续Q01规划改善；测试用已支持的“后台耗电排行”验证Q03指标继承，不声称裸问法已修。
+用户明确“5小时额度剩余20%收尾”，停止开新任务。保留E02逐例独立批准、E03实际冻结、E05真实运行、Q04以及实机/仪器验收pending。未云调用、未安装、未公开发布，正式0.3.1哈希再次核对不变。

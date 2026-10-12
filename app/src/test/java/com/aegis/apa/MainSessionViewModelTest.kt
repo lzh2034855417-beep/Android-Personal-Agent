@@ -12,6 +12,36 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MainSessionViewModelTest {
+    @Test fun clearingConversationRejectsLateAnswerGeneration() {
+        val session=MainSessionViewModel()
+        val generation=session.beginAnalysis()
+        session.clearConversation()
+        session.appendAnalysisMessage(generation,AgentConversationMessage(MessageRole.ASSISTANT,"late answer"))
+        assertTrue(session.messages.value.isEmpty())
+    }
+    @Test fun replacedReportRejectsLateDiagnosticPublicationAtSessionBoundary() {
+        val session=MainSessionViewModel()
+        val old=com.aegis.apa.model.PowerDiagnosticSnapshot(Instant.EPOCH,10,emptyMap(),emptyList(),
+            com.aegis.apa.model.SystemPowerEvidence(),emptyList())
+        session.completePowerDiagnostic(old)
+        val generation=session.beginAnalysis()
+        val pending=session.diagnosisConversation.prepare(old,"今天耗电快吗",AppLanguage.ZH_CN)
+        session.completePowerDiagnostic(old.copy(sampledAtInstant=Instant.ofEpochSecond(1)))
+        session.appendAnalysisMessage(generation,AgentConversationMessage(MessageRole.ASSISTANT,"old report answer"),pending)
+        assertTrue(session.messages.value.isEmpty())
+    }
+    @Test fun mutatedEvidenceAndInvalidatedTokenNeverPublishStaleAnswer() {
+        for(mutate in listOf(true,false)) {
+            val session=MainSessionViewModel()
+            val apps=mutableListOf(com.aegis.apa.model.AppPowerEvidence(10285,listOf("com.tencent.mm"),listOf("微信"),32.5))
+            val s=com.aegis.apa.model.PowerDiagnosticSnapshot(Instant.EPOCH,10,emptyMap(),apps,com.aegis.apa.model.SystemPowerEvidence(),emptyList())
+            session.completePowerDiagnostic(s);val generation=session.beginAnalysis()
+            val pending=session.diagnosisConversation.prepare(s,"微信耗电快吗",AppLanguage.ZH_CN)
+            if(mutate) apps[0]=apps[0].copy(estimatedPowerMah=99.0) else session.diagnosisConversation.invalidatePending()
+            session.appendAnalysisMessage(generation,AgentConversationMessage(MessageRole.ASSISTANT,"old answer"),pending)
+            assertTrue(session.messages.value.isEmpty())
+        }
+    }
     @Test fun everyConversationMutationQueuesItsCurrentSnapshotIncludingClear() {
         val session = MainSessionViewModel()
         val snapshots = mutableListOf<List<AgentConversationMessage>>()

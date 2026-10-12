@@ -60,6 +60,7 @@ class MainSessionViewModel(
     val deviceProfileReading = mutableStateOf(false)
     val hardwareSupplyInfo = mutableStateOf<HardwareSupplyInfo?>(null)
     val messages = ConversationMessageState()
+    val diagnosisConversation = com.aegis.apa.agent.diagnosis.DiagnosisConversationContext()
     val conversationLoading = mutableStateOf(true)
     val conversationStorageError = mutableStateOf(false)
     val conversationExpired = mutableStateOf(false)
@@ -172,6 +173,8 @@ class MainSessionViewModel(
     }
 
     fun clearConversation() {
+        interruptAnalysis()
+        diagnosisConversation.clear()
         if (messages.value.isEmpty()) messages.onChanged?.invoke(emptyList())
         else messages.value = emptyList()
     }
@@ -201,6 +204,7 @@ class MainSessionViewModel(
     }
 
     fun completePowerDiagnostic(snapshot: PowerDiagnosticSnapshot) {
+        diagnosisConversation.clear()
         powerDiagnostic.value = snapshot
         powerDiagnosticState.value = PowerDiagnosticUiState.Ready
         agent.includePowerDiagnosticReport.value = true
@@ -302,8 +306,15 @@ class MainSessionViewModel(
         return ++analysisGeneration
     }
 
-    fun appendAnalysisMessage(generation: Long, message: AgentConversationMessage) {
-        if (generation == analysisGeneration) messages.value = messages.value + message
+    fun appendAnalysisMessage(generation: Long, message: AgentConversationMessage,
+        diagnostic: com.aegis.apa.agent.diagnosis.DiagnosisConversationContext.Pending? = null) {
+        if (generation == analysisGeneration) {
+            if(diagnostic!=null) {
+                val current=powerDiagnostic.value ?: return
+                if(!diagnosisConversation.commit(diagnostic,current)) return
+            }
+            messages.value = messages.value + message
+        }
     }
 
     fun finishAnalysis(generation: Long) {
@@ -313,6 +324,7 @@ class MainSessionViewModel(
     fun interruptAnalysis(generation: Long? = null) {
         if (generation != null && generation != analysisGeneration) return
         if (!analyzing.value) return
+        diagnosisConversation.invalidatePending()
         ++analysisGeneration
         analyzing.value = false
         messages.value = messages.value + AgentConversationMessage(

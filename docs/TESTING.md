@@ -387,3 +387,11 @@ After the approved branch was locally synchronized to `D:/AndroidPersonalAgent`,
 - 全量命令testDebugUnitTest lintDebug lintRelease assembleDebug assembleDebugAndroidTest --offline --no-daemon --console=plain成功，设置APA_K60_TEST_REPORT：843 JVM，0失败/错误/跳过，原K60实际8.117秒；Lint各0错误33警告，开发/仪器编译成功。Python35和Node20通过，参考产物检查通过。
 - 全量后单独执行DiagnosisBaselineExportTest，实际导出24条LOCAL/synthetic同组development，验证元数据通过，空人工审稿为24待审0通过。捕获不是120基础场景或真实模型结果。审稿绑定runId+完整输出哈希，原始/显示分开，MODEL不得混入LOCAL。
 - 独立复核两轮阻断精确反例已闭环。开发包独立留存，正式包哈希未变；未安装/公开发布，未运行真机仪器或云模型。源码提交cb5ff55；样本/完整语义集合和余下路线继续待做。
+
+
+### 受限跨轮上下文与评测集（2026-10-12）
+
+- 120作者场景/240语言任务/30合成家族，72/24/24分组，当前DRAFT，未逐条独立批准或真实运行；保留导出需完整独立审阅和内容revision冻结。Python46、Node20和产物一致性通过，CI步骤已添加但远端未运行。
+- 当前单一明确UID的指代接本地/云同一契约；六指标保持；未绑定澄清；清空、取消、换报告、可变集合版本变化和旧serial防串。独立复核重要问题闭环。
+- 全量855 JVM，0失败/错误/跳过；原始K60验收实际8.127秒。Lint Debug/Release各0错误33警告，Debug/AndroidTest APK编译成功。未运行Android仪器或实际在线模型。
+- 开发APK刷新并保存校验值，正式0.3.1哈希676C10DB59EDCBCD0668BFF5DCDCCC55795101D4D51BFB9AFE63C180274F9E03保持不变。未安装/发布。完整跨轮语言与Q04等仍待实现。

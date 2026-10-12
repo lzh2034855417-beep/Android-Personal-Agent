@@ -1099,6 +1099,7 @@ class MainActivity : ComponentActivity() {
                                     rootAccessState == RootAccessState.UNKNOWN,
                                 onAnalyze = { question, attachedReportLabel, attachedPowerDiagnosticReport ->
                                     val capturedDiagnostic = powerDiagnostic?.takeIf { attachedPowerDiagnosticReport != null }
+                                    if(capturedDiagnostic==null) session.diagnosisConversation.clear()
                                     chatMessages = chatMessages + AgentConversationMessage(
                                         role = MessageRole.USER, content = question, attachedReportLabel = attachedReportLabel
                                     )
@@ -1106,9 +1107,11 @@ class MainActivity : ComponentActivity() {
                                     activeRequest = null
                                     analysisJob = scope.launch {
                                         try {
+                                            var diagnosisPending:com.aegis.apa.agent.diagnosis.DiagnosisConversationContext.Pending?=null
                                             val attachedLocalContent = capturedDiagnostic?.let { captured ->
                                                 withContext(Dispatchers.Default) {
-                                                    val prepared=com.aegis.apa.agent.diagnosis.DiagnosisEngine.prepare(captured,question,appLanguage)
+                                                    diagnosisPending=session.diagnosisConversation.prepare(captured,question,appLanguage)
+                                                    val prepared=diagnosisPending!!.request
                                                     (if(com.aegis.apa.agent.diagnosis.DiagnosisEngine.supportsStructured(prepared)) prepared.renderLocal()
                                                     else com.aegis.apa.agent.LocalPowerAnswerBuilder.build(captured,question,appLanguage)) +
                                                         if(PowerAnalysisPreflight.classify(question)!=PowerQuestionIntent.BATTERY_HEALTH)
@@ -1128,7 +1131,7 @@ class MainActivity : ComponentActivity() {
                                                     append(report.toChatContent())
                                                 },
                                                 source = report.source
-                                            ))
+                                            ),diagnostic=diagnosisPending)
                                         } catch (cancelled: CancellationException) {
                                             session.interruptAnalysis(generation)
                                             throw cancelled
@@ -1173,12 +1176,14 @@ class MainActivity : ComponentActivity() {
                                     )
                                     val generation = session.beginAnalysis(online = true)
                                     val capturedDiagnostic = powerDiagnostic?.takeIf { attachedPowerDiagnosticReport != null }
+                                    if(capturedDiagnostic==null) session.diagnosisConversation.clear()
                                     val cancellation = com.aegis.apa.agent.CloudRequestCancellation { close ->
                                         apaApplication.requestCleanupScope.launch { close() }
                                     }
                                     activeRequest = cancellation
                                     analysisJob = scope.launch {
                                         try {
+                                            var diagnosisPending:com.aegis.apa.agent.diagnosis.DiagnosisConversationContext.Pending?=null
                                             val needsFreshSnapshot = AdviceCapabilityPolicy.needsFreshSnapshot(
                                                 selectedLevel = effectiveLevel,
                                                 includeAppReport = includeAppReport,
@@ -1191,6 +1196,12 @@ class MainActivity : ComponentActivity() {
                                             val result = withContext(Dispatchers.IO) {
                                                 val credentials = ApiKeyStore.load(this@MainActivity, requested.provider)
                                                     ?: throw AgentFailureException(AgentFailure.EXPIRED_KEY)
+                                                val references=runCatching {
+                                                    assets.open(com.aegis.apa.agent.reference.ApprovedReferenceCatalog.ASSET).use {
+                                                        com.aegis.apa.agent.reference.ApprovedReferenceCatalog.parse(com.aegis.apa.agent.CloudResponseReader.read(it))
+                                                    }
+                                                }.getOrNull() ?: com.aegis.apa.agent.reference.ApprovedReferenceCatalog.UNAVAILABLE
+                                                diagnosisPending=capturedDiagnostic?.let { session.diagnosisConversation.prepare(it,question,appLanguage,references) }
                                                 CloudLlmProvider.analyze(
                                                     context = fresh?.toDeviceContext().takeIf { effectiveLevel != null },
                                                     userQuestion = question,
@@ -1212,12 +1223,8 @@ class MainActivity : ComponentActivity() {
                                                     language = appLanguage,
                                                     cancellation = cancellation,
                                                     diagnosticSnapshot = capturedDiagnostic,
-                                                    referenceCatalog = runCatching {
-                                                        assets.open(com.aegis.apa.agent.reference.ApprovedReferenceCatalog.ASSET).use {
-                                                            com.aegis.apa.agent.reference.ApprovedReferenceCatalog.parse(
-                                                                com.aegis.apa.agent.CloudResponseReader.read(it))
-                                                        }
-                                                    }.getOrNull() ?: com.aegis.apa.agent.reference.ApprovedReferenceCatalog.UNAVAILABLE
+                                                    referenceCatalog = references,
+                                                    diagnosticRequest = diagnosisPending?.request
                                                 )
                                             }
                                             if (capturedDiagnostic != null && powerDiagnostic !== capturedDiagnostic) {
@@ -1232,7 +1239,7 @@ class MainActivity : ComponentActivity() {
                                                 source = result.source,
                                                 cloudProvider = requestedProvider,
                                                 cloudAdviceScope = cloudAdviceScope
-                                            ))
+                                            ),diagnostic=diagnosisPending)
                                         } catch (cancelled: CancellationException) {
                                             session.interruptAnalysis(generation)
                                             throw cancelled
