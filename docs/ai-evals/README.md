@@ -61,6 +61,8 @@ Negative disclaimers such as “I cannot kill apps or read kernel wakelocks” /
 
 ## 0.3.2 结构化契约离线检查
 
+新增六类120基础场景的 [DRAFT语料与分组说明](corpus-v1.md)，实际JSON为 `corpus-v1.json`。它是30个合成来源家族的作者标注，240双语任务尚未真实运行；禁止把120这个数字当准确率或全品牌覆盖。
+
 真实或本地运行的绑定、人工语义评分、原始/显示阶段和分组配对见 [语义评审工具](semantic-review.md)。该工具和契约筛查用途不同，两者通过都不能替代真实设备验收。
 
 `scripts/ai_eval/diagnosis_contract.py requests.json responses.json` 检查实际捕获的本地契约与原始模型 JSON。requests 为 case-id 到 `{requestId,bundleRevision,claims}` 的映射；每条 claim 含 questionId、claimId、factIds、requiredCaveatIds、allowedNoteIds。responses 为同一 case-id 到未经修改的 JSON 字符串。请求与响应必须来自同一次捕获，不可用示例 ID 替换；不保存 API Key 或原始私人报告到 Git。

@@ -38,7 +38,10 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
             'platforms;android-36.1' 'build-tools;36.0.0' 'platform-tools'
       - name: Test offline AI evaluation tooling (no API calls)
-        run: python3 -m unittest discover -s scripts/ai_eval -p 'test_*.py' -v
+        run: |
+          python3 -m unittest discover -s scripts/ai_eval -p 'test_*.py' -v
+          python3 scripts/ai_eval/build_corpus_v1.py --check
+          python3 scripts/ai_eval/corpus.py validate docs/ai-evals/corpus-v1.json --full
       - name: Check reference research boundaries (offline, no raw reports)
         run: |
           node --version
