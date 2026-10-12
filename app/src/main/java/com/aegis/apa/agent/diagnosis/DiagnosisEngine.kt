@@ -1,6 +1,7 @@
 package com.aegis.apa.agent.diagnosis
 
 import com.aegis.apa.agent.LocalPowerAnswerBuilder
+import com.aegis.apa.agent.AppPowerRanking
 import com.aegis.apa.localization.AppLanguage
 import com.aegis.apa.model.PowerDiagnosticSnapshot
 import com.aegis.apa.model.evidence.*
@@ -21,7 +22,19 @@ object DiagnosisEngine {
                 DiagnosisTopic.BACKGROUND_RISK->setOf(EvidenceMetric.APP_BACKGROUND,EvidenceMetric.APP_TOTAL,EvidenceMetric.WAKELOCK_DURATION,EvidenceMetric.WAKEUPS,EvidenceMetric.ALARMS,EvidenceMetric.JOBS)
                 else->emptySet()
             }
-            val facts=evidence.facts.filter { it.metric in metrics && it.state==EvidenceState.PRESENT }
+            val ranked=when(q.topic) {
+                DiagnosisTopic.TOTAL_CONSUMPTION->AppPowerRanking.comparableApps(snapshot)
+                DiagnosisTopic.BACKGROUND_CONSUMPTION->AppPowerRanking.comparableBackgroundApps(snapshot)
+                else->emptyList()
+            }
+            val relevantUids=when(q.topic) {
+                DiagnosisTopic.TOTAL_CONSUMPTION,DiagnosisTopic.BACKGROUND_CONSUMPTION->ranked.take(3).map { it.uid }.toSet()
+                DiagnosisTopic.BACKGROUND_RISK->snapshot.localVerdict?.backgroundSuspects.orEmpty().take(3).map { it.uid }.toSet()
+                else->emptySet()
+            }
+            val facts=evidence.facts.filter { it.metric in metrics && it.state==EvidenceState.PRESENT &&
+                (it.subject.packages.isEmpty() && it.subject.uid==null || it.subject.uid in relevantUids || it.conflictIds.isNotEmpty()) }
+                .let { rows-> rows.filter { it.conflictIds.isEmpty() } + rows.filter { it.conflictIds.isNotEmpty() }.take(2) }
             val body=when(q.topic) {
                 DiagnosisTopic.DRAIN_RATE->LocalPowerAnswerBuilder.build(snapshot,if(en) "Is my battery drain rate normal?" else "今天耗电快不快",language)
                 DiagnosisTopic.RUNTIME->if(plan.continuousUsage) text(
@@ -50,8 +63,18 @@ object DiagnosisEngine {
                 evidence.conflicts.isNotEmpty()->DiagnosisSupport.CONFLICTING
                 else->DiagnosisSupport.PARTIAL
             }
-            DiagnosisClaim("c${i+1}",q.id,q.topic,support,body,facts.map { it.id },listOf("limit:${q.id}"))
+            val notes=when(q.topic) {
+                DiagnosisTopic.DRAIN_RATE,DiagnosisTopic.RUNTIME->listOf("window_scope")
+                DiagnosisTopic.TOTAL_CONSUMPTION->listOf("estimate_method")
+                DiagnosisTopic.BACKGROUND_CONSUMPTION,DiagnosisTopic.BACKGROUND_RISK->listOf("estimate_method","background_state")
+                else->emptyList()
+            }
+            DiagnosisClaim("c${i+1}",q.id,q.topic,support,body,facts.map { it.id },listOf("limit:${q.id}"),notes)
         }
         return DiagnosisRequest(UUID.randomUUID().toString(),evidence,plan,language,claims)
     }
+    /** Other domains retain their existing context/Root paths until their typed adapters land. */
+    fun supportsStructured(request:DiagnosisRequest)=request.plan.questions.all { it.topic in setOf(
+        DiagnosisTopic.DRAIN_RATE,DiagnosisTopic.RUNTIME,DiagnosisTopic.TOTAL_CONSUMPTION,
+        DiagnosisTopic.BACKGROUND_CONSUMPTION,DiagnosisTopic.BACKGROUND_RISK,DiagnosisTopic.ACTION) }
 }

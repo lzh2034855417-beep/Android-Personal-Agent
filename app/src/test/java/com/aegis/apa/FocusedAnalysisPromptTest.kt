@@ -7,6 +7,10 @@ import org.junit.Test
 
 /** Tests the actual model-bound prompt contract, not the quality of a live model response. */
 class FocusedAnalysisPromptTest {
+    @Test fun healthPromptHasNoResidualAnswerLengthTarget() {
+        val prompt=buildCloudAnalysisPrompt(context,"电池是否该换","Level 0",null,null,null)
+        assertFalse(prompt.contains("400 至 600"))
+    }
     @Test fun highestConsumptionRequestIsNotReplacedWithAnomalyDiagnosis() {
         val zh = buildCloudAnalysisPrompt(context, "哪个最费电", "Level 0", null, null, "报告已有排行")
         val en = buildCloudAnalysisPrompt(context, "Which app uses the most battery?", "Level 0", null, null, "Ranking available", AppLanguage.EN)

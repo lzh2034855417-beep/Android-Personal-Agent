@@ -45,6 +45,13 @@ class RealK60OutputAcceptanceTest {
             assertTrue(consumption.contains("10181"))
             assertFalse(consumption.contains("冻结"))
             assertFalse(consumption.contains("freeze", ignoreCase = true))
+            val request=com.aegis.apa.agent.diagnosis.DiagnosisEngine.prepare(snapshot,
+                if(language==AppLanguage.EN) "Is my battery drain rate normal, and which app uses the most battery in the background?"
+                else "今天耗电快吗，后台哪个最费电",language)
+            assertNotNull(com.aegis.apa.agent.diagnosis.DiagnosisPayload.build(request))
+            assertTrue(request.renderLocal().contains("45.1–47.2"))
+            assertTrue(request.renderLocal().contains("31.7 mAh"))
+            assertTrue(request.renderLocal().contains("99910285"))
         }
     }
 }

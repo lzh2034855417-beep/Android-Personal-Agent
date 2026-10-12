@@ -2,6 +2,8 @@ package com.aegis.apa.agent
 
 import org.json.JSONArray
 import org.json.JSONObject
+import com.aegis.apa.agent.diagnosis.*
+import com.aegis.apa.model.PowerDiagnosticSnapshot
 
 data class CloudProviderConfig(
     val name: String,
@@ -221,7 +223,7 @@ internal fun buildCloudAnalysisPrompt(
             else -> appendLine("普通权限缺少循环次数或容量证据时，只建议官方电池检测或售后检测，不提供高级权限操作。")
         }
         appendLine("安全建议只处理鼓包、异常发热、异常关机或电量突降等症状；出现鼓包时应停止充电和继续使用并尽快送检。")
-        appendLine("优先控制在 400 至 600 个中文字符以内；没有内容的字段可以省略，不要重复免责。")
+        appendLine("以实用和准确为先，说明理解结论所需的依据与限制；没有内容的字段可以省略，不设回答字数目标。")
         appendLine("使用这些纯文本字段：结论：、已知健康信息：、无法判断的原因：、安全建议：、下一步：。不要增加耗电诊断字段。")
         appendLine()
     } else if (powerDiagnosticReport != null && powerIntent != PowerQuestionIntent.OTHER) {
@@ -326,7 +328,9 @@ object CloudLlmProvider {
         conversationHistory: List<AgentConversationMessage>,
         credentials: StoredApiKey,
         language: com.aegis.apa.localization.AppLanguage = com.aegis.apa.localization.AppLanguage.ZH_CN,
-        cancellation: CloudRequestCancellation = CloudRequestCancellation()
+        cancellation: CloudRequestCancellation = CloudRequestCancellation(),
+        diagnosticSnapshot: PowerDiagnosticSnapshot? = null,
+        transport: (CloudProviderConfig, StoredApiKey, String, CloudRequestCancellation) -> String = CloudHttpTransport::post
     ): AgentReport {
         cancellation.ensureActive()
         val config = CloudProviderCatalog.find(credentials.provider)
@@ -338,9 +342,15 @@ object CloudLlmProvider {
             powerDiagnosticReport != null
         val adviceScope = AdviceCapabilityPolicy.cloudAdviceScope(selectedLevel, hasDeviceEvidence)
         val deviceAdviceMode = adviceScope != CloudAdviceScope.GENERAL
-        val systemPrompt = AgentPromptPolicy.systemPrompt(deviceAdviceMode, language)
+        val prepared = diagnosticSnapshot?.takeIf { powerDiagnosticReport != null }?.let {
+            DiagnosisEngine.prepare(it,userQuestion,language)
+        }?.takeIf(DiagnosisEngine::supportsStructured)
+        val contractPayload = prepared?.let(DiagnosisPayload::build)
+        if (prepared != null && contractPayload == null) return AgentReport(prepared.renderLocal(),emptyList(),
+            if (language == com.aegis.apa.localization.AppLanguage.EN) "APA · local evidence" else "APA · 本地依据")
+        val systemPrompt = if (contractPayload != null) DiagnosisPayload.SYSTEM else AgentPromptPolicy.systemPrompt(deviceAdviceMode, language)
 
-        val prompt = buildCloudAnalysisPrompt(
+        val prompt = contractPayload ?: buildCloudAnalysisPrompt(
             context = context,
             userQuestion = userQuestion,
             selectedLevel = selectedLevel,
@@ -351,12 +361,12 @@ object CloudLlmProvider {
         )
 
         val historyMessages = JSONArray()
-        CloudHistoryPolicy.select(
+        (if (prepared != null) emptyList() else CloudHistoryPolicy.select(
             messages = conversationHistory,
             provider = credentials.provider,
             freshDiagnostic = powerDiagnosticReport != null,
             adviceScope = adviceScope
-        )
+        ))
             .forEach { message ->
                 historyMessages.put(
                     JSONObject()
@@ -391,7 +401,8 @@ object CloudLlmProvider {
         if (credentials.expiresAt <= System.currentTimeMillis()) {
             throw AgentFailureException(AgentFailure.EXPIRED_KEY)
         }
-        val response = CloudHttpTransport.post(config, credentials, body.toString(), cancellation)
+        val response = transport(config, credentials, body.toString(), cancellation)
+        cancellation.ensureActive()
         try {
 
             val json = JSONObject(response)
@@ -412,6 +423,15 @@ object CloudLlmProvider {
                     .getJSONObject("message")
                     .optString("content")
             }
+            if (prepared != null) {
+                val validated=DiagnosisAnswerValidator.validate(rawContent,prepared)
+                cancellation.ensureActive()
+                return when(validated) {
+                    is DiagnosisAnswerResult.Accepted->AgentReport(validated.text,emptyList(),"${config.shortLabel} · APA")
+                    is DiagnosisAnswerResult.Rejected->AgentReport(prepared.renderLocal(),emptyList(),
+                        if(language==com.aegis.apa.localization.AppLanguage.EN) "APA · local fallback" else "APA · 本地回退")
+                }
+            }
             val content = sanitizeCloudAnalysisResponse(
                 rawContent,
                 selectedLevel,
@@ -427,6 +447,9 @@ object CloudLlmProvider {
                 source = "${config.shortLabel} · ${config.model}"
             )
         } catch (_: org.json.JSONException) {
+            cancellation.ensureActive()
+            if(prepared!=null) return AgentReport(prepared.renderLocal(),emptyList(),
+                if(language==com.aegis.apa.localization.AppLanguage.EN) "APA · local fallback" else "APA · 本地回退")
             throw AgentFailureException(AgentFailure.INVALID_RESPONSE)
         }
     }

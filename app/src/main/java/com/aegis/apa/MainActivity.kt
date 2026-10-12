@@ -1098,11 +1098,7 @@ class MainActivity : ComponentActivity() {
                                 rootAuthorizationPending = rootAccessState == RootAccessState.CHECKING ||
                                     rootAccessState == RootAccessState.UNKNOWN,
                                 onAnalyze = { question, attachedReportLabel, attachedPowerDiagnosticReport ->
-                                    val attachedLocalContent = powerDiagnostic?.takeIf { attachedPowerDiagnosticReport != null }?.let { captured ->
-                                        com.aegis.apa.agent.LocalPowerAnswerBuilder.build(captured, question, appLanguage) +
-                                            if (PowerAnalysisPreflight.classify(question) != PowerQuestionIntent.BATTERY_HEALTH)
-                                                "\n\n" + com.aegis.apa.agent.AppPowerRanking.build(captured, appLanguage) else ""
-                                    }
+                                    val capturedDiagnostic = powerDiagnostic?.takeIf { attachedPowerDiagnosticReport != null }
                                     chatMessages = chatMessages + AgentConversationMessage(
                                         role = MessageRole.USER, content = question, attachedReportLabel = attachedReportLabel
                                     )
@@ -1110,8 +1106,21 @@ class MainActivity : ComponentActivity() {
                                     activeRequest = null
                                     analysisJob = scope.launch {
                                         try {
+                                            val attachedLocalContent = capturedDiagnostic?.let { captured ->
+                                                withContext(Dispatchers.Default) {
+                                                    val prepared=com.aegis.apa.agent.diagnosis.DiagnosisEngine.prepare(captured,question,appLanguage)
+                                                    (if(com.aegis.apa.agent.diagnosis.DiagnosisEngine.supportsStructured(prepared)) prepared.renderLocal()
+                                                    else com.aegis.apa.agent.LocalPowerAnswerBuilder.build(captured,question,appLanguage)) +
+                                                        if(PowerAnalysisPreflight.classify(question)!=PowerQuestionIntent.BATTERY_HEALTH)
+                                                            "\n\n"+com.aegis.apa.agent.AppPowerRanking.build(captured,appLanguage) else ""
+                                                }
+                                            }
                                             val fresh = refreshSnapshot()
                                             val report = LocalDeviceAnalyzer.analyze(fresh.toDeviceContext(), appLanguage)
+                                            if (capturedDiagnostic != null && powerDiagnostic !== capturedDiagnostic) {
+                                                session.interruptAnalysis(generation)
+                                                return@launch
+                                            }
                                             session.appendAnalysisMessage(generation, AgentConversationMessage(
                                                 role = MessageRole.ASSISTANT,
                                                 content = attachedLocalContent ?: buildString {
@@ -1163,6 +1172,7 @@ class MainActivity : ComponentActivity() {
                                         cloudProvider = requestedProvider, cloudAdviceScope = cloudAdviceScope
                                     )
                                     val generation = session.beginAnalysis(online = true)
+                                    val capturedDiagnostic = powerDiagnostic?.takeIf { attachedPowerDiagnosticReport != null }
                                     val cancellation = com.aegis.apa.agent.CloudRequestCancellation { close ->
                                         apaApplication.requestCleanupScope.launch { close() }
                                     }
@@ -1200,8 +1210,13 @@ class MainActivity : ComponentActivity() {
                                                     conversationHistory = previousMessages,
                                                     credentials = credentials,
                                                     language = appLanguage,
-                                                    cancellation = cancellation
+                                                    cancellation = cancellation,
+                                                    diagnosticSnapshot = capturedDiagnostic
                                                 )
+                                            }
+                                            if (capturedDiagnostic != null && powerDiagnostic !== capturedDiagnostic) {
+                                                session.interruptAnalysis(generation)
+                                                return@launch
                                             }
                                             session.appendAnalysisMessage(generation, AgentConversationMessage(
                                                 role = MessageRole.ASSISTANT,
