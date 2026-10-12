@@ -72,4 +72,23 @@ class DiagnosisEngineTest {
         assertTrue(r.claims.all { it.requiredCaveatIds.isNotEmpty() })
         assertEquals(r.evidence.revision,r.bundleRevision)
     }
+    @Test fun combinedTotalAndBackgroundDoNotSuppressEachOther() {
+        for(question in listOf("哪个应用最费电，后台谁耗电最多？","Which app uses the most battery, and which has the highest background battery usage?")) {
+            val plan=QuestionPlanner.plan(question)
+            assertTrue(plan.questions.any { it.topic==DiagnosisTopic.TOTAL_CONSUMPTION })
+            assertTrue(plan.questions.any { it.topic==DiagnosisTopic.BACKGROUND_CONSUMPTION })
+        }
+    }
+    @Test fun singleBackgroundQuestionDoesNotInventTotalRankingQuestion() {
+        for(question in listOf("后台哪个应用耗电最多？", "Which app uses the most battery in the background?")) {
+            assertEquals(listOf(DiagnosisTopic.BACKGROUND_CONSUMPTION), QuestionPlanner.plan(question).questions.map { it.topic })
+        }
+    }
+    @Test fun reportedZeroBackgroundIsNotMissingEvidenceOrProofOfNoActivity() {
+        val answer=DiagnosisEngine.prepare(sample(listOf(AppPowerEvidence(10001,listOf("com.fixture"),
+            estimatedPowerMah=10.0,backgroundPowerMah=0.0))),"后台谁最费电",AppLanguage.ZH_CN).renderLocal()
+        assertTrue(answer.contains("0.0 mAh"))
+        assertFalse(answer.contains("暂无"))
+        assertTrue(answer.contains("不代表"))
+    }
 }

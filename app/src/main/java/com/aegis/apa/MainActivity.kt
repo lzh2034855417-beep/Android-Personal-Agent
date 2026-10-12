@@ -1211,7 +1211,13 @@ class MainActivity : ComponentActivity() {
                                                     credentials = credentials,
                                                     language = appLanguage,
                                                     cancellation = cancellation,
-                                                    diagnosticSnapshot = capturedDiagnostic
+                                                    diagnosticSnapshot = capturedDiagnostic,
+                                                    referenceCatalog = runCatching {
+                                                        assets.open(com.aegis.apa.agent.reference.ApprovedReferenceCatalog.ASSET).use {
+                                                            com.aegis.apa.agent.reference.ApprovedReferenceCatalog.parse(
+                                                                com.aegis.apa.agent.CloudResponseReader.read(it))
+                                                        }
+                                                    }.getOrNull() ?: com.aegis.apa.agent.reference.ApprovedReferenceCatalog.UNAVAILABLE
                                                 )
                                             }
                                             if (capturedDiagnostic != null && powerDiagnostic !== capturedDiagnostic) {

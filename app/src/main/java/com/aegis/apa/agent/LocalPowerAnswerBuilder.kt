@@ -78,6 +78,8 @@ object LocalPowerAnswerBuilder {
                     "$names$extra ${if(tied.size>1) "tie for" else "has"} the highest app-level background estimate: ${decimal(highest)} mAh${if(tied.size>1) " each" else ""}.")
                 parts+=text("后台耗电最多不等于异常；共享／系统组及口径冲突不拆给某应用，也不把状态计时当作完整后台运行时长。",
                     "Highest background consumption does not prove an anomaly; shared/system groups and conflicts are not assigned to an app, and state timing is not total background runtime.")
+                if(highest==0.0) parts+=text("报告所列可归属的后台估算均为 0.0 mAh；这不代表实际没有后台活动或耗电，不能据此确认正常。",
+                    "The attributable background estimates are all 0.0 mAh; this does not prove no actual background activity or drain, or establish normality.")
                 parts+=if(window!=null) text("这是自上次充满后的统计，不代表今天全天。","This is since the last full charge, not today's full day.")
                     else text("报告窗口未确认，不能代表今天的后台耗电。","The report window is unconfirmed; it cannot represent today's background usage.")
             }

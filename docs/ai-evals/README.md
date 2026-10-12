@@ -57,3 +57,10 @@ The only automatic answer-content checks are case-insensitive literal substring 
 Negative disclaimers such as “I cannot kill apps or read kernel wakelocks” / “当前无法终止进程或读取内核唤醒锁” must be acceptable. The checker does not ban these terms. A quoted/negated forbidden invented token may still trigger a lexical flag; a human must inspect context rather than treat that hit as a proven hallucination. Conversely paraphrases, different numbers, translated names, omission, contradictory statements and unsupported capability claims can evade the screen. This is a small regression set, not an exhaustive benchmark, causal diagnosis or safety certification.
 
 自动检查仅做禁止词列表的忽略大小写字面子串匹配，不对必需事实做关键词“判对”，也不封禁否定性能力说明。引用或否定一个特定禁止词仍可能被标记，须人工判断上下文；改写、其他数字、遗漏和语义矛盾可能漏检。详见 [人工评分准则](manual-rubric.md)。
+
+
+## 0.3.2 结构化契约离线检查
+
+`scripts/ai_eval/diagnosis_contract.py requests.json responses.json` 检查实际捕获的本地契约与原始模型 JSON。requests 为 case-id 到 `{requestId,bundleRevision,claims}` 的映射；每条 claim 含 questionId、claimId、factIds、requiredCaveatIds、allowedNoteIds。responses 为同一 case-id 到未经修改的 JSON 字符串。请求与响应必须来自同一次捕获，不可用示例 ID 替换；不保存 API Key 或原始私人报告到 Git。
+
+PASS 只表示版本、引用、问题覆盖及限制符合本次契约；不能证明意图分类、本地事实选择和解释正确。语义评审始终 PENDING，缺失响应不算成功，不计算准确率。真实运行还须另记模型、日期、App 版本、最终提示词及显示结果。12 个基础场景见 [验收场景](diagnosis-scenarios.md)，未运行的场景不能计为已通过。

@@ -33,7 +33,7 @@ object AppPowerRanking {
         !isGroup(it) && PowerEvidenceConsistency.issue(it, snapshot.system.batteryDrainWindow) == null
     }
     internal fun comparableBackgroundApps(snapshot:PowerDiagnosticSnapshot):List<AppPowerEvidence> = snapshot.apps
-        .filter { it.backgroundPowerMah?.let { v->v.isFinite() && v>0 }==true }
+        .filter { it.backgroundPowerMah?.let { v->v.isFinite() && v>=0 }==true }
         .withIndex().groupBy { (index,app)->app.uid?.let { "uid:$it" } ?: "unknown:$index" }
         .values.map { entries->
             val rows=entries.map { it.value }

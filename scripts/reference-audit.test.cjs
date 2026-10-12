@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
-const { auditDatasets, normalizeRecord, loadDatasets, writeAuditArtifacts, checkAuditArtifacts } = require('./reference-audit.cjs');
+const { auditDatasets, normalizeRecord, loadDatasets, writeAuditArtifacts, checkAuditArtifacts, buildApprovedCatalog } = require('./reference-audit.cjs');
 const { saveResearchResult } = require('./collect-geekerwan-reference.cjs');
 
 const approved = () => ({ brand:'vivo', model:'X100', system_version:'OriginOS 4',
@@ -157,4 +157,19 @@ test('Windows checkout line endings are accepted while stale contents are reject
     fs.writeFileSync(path.join(dir,'audit.json'),'{}');
     assert.deepEqual(checkAuditArtifacts(result,dir).map(e=>e.file),['audit.json']);
   } finally { fs.rmSync(dir,{recursive:true,force:true}); }
+});
+test('product catalog contains only reviewed AND explicitly enabled records', () => {
+  assert.equal(typeof buildApprovedCatalog,'function');
+  const record=approved();const enabled={...approved(),model:'X100 Pro',comparison_enabled:true};
+  const catalog=buildApprovedCatalog([{file:'test.json',data:{source:'P',records:[record,enabled]}}]);
+  assert.equal(catalog.researchRecordCount,2);assert.equal(catalog.records.length,1);
+  assert.equal(catalog.records[0].model,'X100 Pro');
+  assert.equal(catalog.records[0].sponsorship_status,'independent_reviewed');
+  assert.equal(catalog.records[0].runtime_minutes,400);
+  assert.throws(()=>buildApprovedCatalog([{file:'x',data:{source:'P',records:[{...approved(),brand:'Apple',comparison_enabled:true}]}}]));
+});
+test('unknown condition labels cannot qualify as usable baseline metadata', () => {
+  const result=audit({...approved(),network:'unknown',comparison_enabled:true});
+  assert.equal(result.records[0].status,'pending');
+  assert.ok(result.errors.some(e=>e.code==='UNSAFE_ENABLEMENT'));
 });

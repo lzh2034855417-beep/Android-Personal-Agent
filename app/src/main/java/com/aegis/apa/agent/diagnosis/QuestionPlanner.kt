@@ -25,7 +25,8 @@ object QuestionPlanner {
         val rate=has("耗电快","掉电快","掉得快","耗电速度","掉电速度","今天耗电","电量下降","电量掉","掉电正常","耗电正常","drain rate","draining fast","drains fast","per hour","hourly drain","normal battery drain")
         if (rate || signals.asksDrainRate && !runtime) topics += DiagnosisTopic.DRAIN_RATE
         val bgRank=PowerAnalysisPreflight.asksBackgroundConsumptionRanking(q)
-        val totalRank=PowerAnalysisPreflight.asksConsumptionRanking(q) ||
+        val clauses=q.split(Regex("[，,；;。？！?!\\n]|\\band\\b|以及|还有|另外"))
+        val totalRank=clauses.any(PowerAnalysisPreflight::asksConsumptionRanking) ||
             (has("总量","总耗电","total consumption","total battery") && has("最多","排行","排名","most","highest","ranking"))
         if (totalRank) topics += DiagnosisTopic.TOTAL_CONSUMPTION
         if (bgRank) topics += DiagnosisTopic.BACKGROUND_CONSUMPTION
@@ -34,7 +35,7 @@ object QuestionPlanner {
         if (has("内存占","内存为什么","内存不够","ram usage","memory usage","memory full")) topics += DiagnosisTopic.MEMORY
         if (has("存储","空间不够","storage","disk space")) topics += DiagnosisTopic.STORAGE
         if (has("厂家","厂商","内存抽奖","芯片","ram vendor","manufacturer","hardware","chipset")) topics += DiagnosisTopic.HARDWARE
-        if (has("要不要处理","需要处理","要不要关","关闭微信","关掉微信","要不要限制","should i","need to stop","need to fix")) topics += DiagnosisTopic.ACTION
+        if (has("要不要处理","需要处理","要不要关","关闭微信","关掉微信","要不要限制","should i stop","should i close","should i restrict","need to stop","need to fix")) topics += DiagnosisTopic.ACTION
         if (topics.isEmpty()) topics += DiagnosisTopic.OTHER
         return DiagnosisQuestionPlan(question,topics.mapIndexed { i,topic->DiagnosisQuestion("q${i+1}",topic) },continuous)
     }

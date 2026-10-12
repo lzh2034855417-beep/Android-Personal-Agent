@@ -1,5 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
+const {createHash}=require('node:crypto');
 const BRAND_ALIASES = new Map([
   ['苹果','Apple'],['apple','Apple'],['华为','Huawei'],['huawei','Huawei'],
   ['荣耀','Honor'],['honor','Honor'],['红米','Redmi'],['redmi','Redmi'],
@@ -7,6 +8,7 @@ const BRAND_ALIASES = new Map([
   ['真我','Realme'],['realme','Realme'],['vivo','vivo'],['iqoo','iQOO'],['oppo','OPPO'],
 ]);
 const text = value => typeof value === 'string' && value.trim().length > 0;
+const knownText = value => text(value) && !['unknown','not_verified','not verified','n/a','na','未知','待核对','待核实','未确认'].includes(value.trim().toLowerCase());
 const canonical = value => text(value) ? value.trim().normalize('NFKC').toLowerCase().replace(/\s+/g,' ') : '';
 const known = (parent, row, field) => Object.hasOwn(row,field) ? row[field] : parent[field] ?? null;
 function brandFor(row) {
@@ -86,12 +88,12 @@ function auditDatasets(datasets) {
       }
       requireField(validDate(row.test_date),'test_date');
       requireField(text(row.system_version),'system_version');
-      requireField(text(row.method_version),'method_version');
-      requireField(text(row.scenario),'scenario');
+      requireField(knownText(row.method_version),'method_version');
+      requireField(knownText(row.scenario),'scenario');
       requireField(typeof row.brightness_nits === 'number' && row.brightness_nits > 0,'brightness_nits');
-      requireField(text(row.network),'network');
+      requireField(knownText(row.network),'network');
       requireField(typeof row.ambient_temperature_c === 'number' && Number.isFinite(row.ambient_temperature_c),'ambient_temperature_c');
-      requireField(text(row.resolution_refresh_setting),'resolution_refresh_setting');
+      requireField(knownText(row.resolution_refresh_setting),'resolution_refresh_setting');
       if (['brand_commissioned','sponsored','advertisement'].includes(row.sponsorship_status)) exclusions.push('commercial_content');
       requireField(row.sponsorship_status === 'independent_reviewed' && validUrl(row.sponsorship_evidence_url),'commercial_review');
       if (row.sample_status === 'article_describes_early_test_version' || (text(row.review_status) && row.review_status.startsWith('excluded_'))) exclusions.push('non_retail_or_excluded');
@@ -141,6 +143,22 @@ function loadDatasets(dir) {
   return fs.readdirSync(dir).filter(file=>file.endsWith('.json') && file !== 'audit.json').sort()
     .map(file=>({file,data:JSON.parse(fs.readFileSync(path.join(dir,file),'utf8'))}));
 }
+function buildApprovedCatalog(datasets) {
+  const audit=auditDatasets(datasets);
+  if(audit.errors.length) throw Error('Invalid research cannot be exported: '+JSON.stringify(audit.errors));
+  const records=[];
+  for(const {data} of datasets) for(const raw of data.records) {
+    if(raw.comparison_enabled!==true) continue;
+    const row=normalizeRecord(data,raw);
+    const fields=['brand','model','system_version','method_version','scenario','runtime_minutes','publisher','source_url','test_date',
+      'brightness_nits','network','ambient_temperature_c','resolution_refresh_setting','sample_status','sponsorship_status',
+      'review_status','evidence_url','sample_evidence_url','sponsorship_evidence_url'];
+    records.push({...Object.fromEntries(fields.map(k=>[k,row[k]??null])),id:'reference:'+records.length,
+      battery_variant:raw.battery_variant ?? (raw.battery_capacity_mah ? raw.battery_capacity_mah+'mAh' : null)});
+  }
+  const core={schemaVersion:1,researchRecordCount:audit.summary.records,publishers:[...new Set(datasets.map(d=>d.data.source))].sort(),records};
+  return {...core,catalogRevision:createHash('sha256').update(JSON.stringify(core)).digest('hex')};
+}
 function artifactContents(result) {
   return [['audit.json',JSON.stringify(result,null,2)+'\n'],['REVIEW_QUEUE.md',renderMarkdown(result)]];
 }
@@ -166,9 +184,21 @@ function main() {
   }
   if (process.argv.includes('--check')) {
     result.errors.push(...checkAuditArtifacts(result,dir));
+    if(!result.errors.length) {
+      const expected=JSON.stringify(buildApprovedCatalog(loadDatasets(dir)),null,2)+'\n';
+      const asset=path.join(root,'app/src/main/assets/approved-battery-reference-v1.json');
+      if(!fs.existsSync(asset) || fs.readFileSync(asset,'utf8').replace(/\r\n/g,'\n')!==expected) result.errors.push({code:'STALE_APPROVED_CATALOG'});
+    }
+  }
+  if(process.argv.includes('--export') && !result.errors.length) {
+    const asset=path.join(root,'app/src/main/assets/approved-battery-reference-v1.json');
+    fs.mkdirSync(path.dirname(asset),{recursive:true});
+    const temporary=asset+'.new';
+    fs.writeFileSync(temporary,JSON.stringify(buildApprovedCatalog(loadDatasets(dir)),null,2)+'\n');
+    fs.renameSync(temporary,asset);
   }
   console.log(JSON.stringify({summary:result.summary,errors:result.errors},null,2));
   if (result.errors.length) process.exitCode = 1;
 }
-module.exports = {normalizeRecord,auditDatasets,renderMarkdown,loadDatasets,writeAuditArtifacts,checkAuditArtifacts};
+module.exports = {normalizeRecord,auditDatasets,renderMarkdown,loadDatasets,writeAuditArtifacts,checkAuditArtifacts,buildApprovedCatalog};
 if (require.main === module) main();

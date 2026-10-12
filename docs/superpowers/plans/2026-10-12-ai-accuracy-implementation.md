@@ -29,9 +29,9 @@ Create `model/evidence/DiagnosisEvidence.kt`, `tool/evidence/PowerEvidenceAdapte
 
 Interfaces: `PowerEvidenceAdapter.from(snapshot: PowerDiagnosticSnapshot): DiagnosisEvidenceBundle`；Bundle 保存 revision、时间、输入来源、类型化 subject/value/window、coverage/conflicts 和可回溯的派生输入 ID；不保存或发送原报告正文。
 
-- [ ] 先写区间、两个QQ UID、共享组、非法值、来源缺失和不可变集合的失败测试。
-- [ ] 实现 typed evidence/adapter，身份未知保持未知，源估算不标直接测量。
-- [ ] JVM 通过；原始 K60 实际运行证明 962–1006 和原 UID 保留；提交。
+- [x] 先写区间、两个QQ UID、共享组、非法值、来源缺失和不可变集合的失败测试。
+- [x] 实现 typed evidence/adapter，身份未知保持未知，源估算不标直接测量。
+- [x] JVM 通过；原始 K60 实际运行证明 962–1006 和原 UID 保留；提交。
 
 ## Task 2：组合问题与结论目录
 
@@ -39,9 +39,9 @@ Create `agent/diagnosis/QuestionPlanner.kt`, `DiagnosisContract.kt`, `DiagnosisE
 
 Interfaces: `QuestionPlanner.plan(question: String): DiagnosisQuestionPlan`; `DiagnosisEngine.prepare(snapshot, question, language): DiagnosisRequest`；request 中不可变 claim/fact ID 绑定 evidence revision，render 为确定性答案。
 
-- [ ] 先写“今天速率+后台谁最多+要不要处理”、否定健康症状、连续视频/混合窗口、共享组/冲突/分身以及 unknown domain 的失败测试。
-- [ ] 各子问题独立处理；复用现有确定性事实计算；修复后台排序被异常线索代答，不新增后台异常阈值。
-- [ ] 相关测试通过，测试本地附件和在线契约事实一致；提交。
+- [x] 先写“今天速率+后台谁最多+要不要处理”、否定健康症状、连续视频/混合窗口、共享组/冲突/分身以及 unknown domain 的失败测试。
+- [x] 各子问题独立处理；复用现有确定性事实计算；修复后台排序被异常线索代答，不新增后台异常阈值。
+- [x] 相关测试通过，测试本地附件和在线契约事实一致；提交。
 
 ## Task 3：严格输出验证与实际聊天接入
 
@@ -49,10 +49,10 @@ Create `agent/diagnosis/DiagnosisAnswerValidator.kt`, `DiagnosisPayload.kt`; mod
 
 Interfaces: validator 从严格解码后的 map 校验 `schemaVersion/requestId/bundleRevision/sections`，逐条 claimId/factIds/requiredCaveatIds 与 request 目录匹配，全部可答子问题覆盖。`DiagnosisPayload` 生成有界完整单元 JSON；校验成功按本地内容渲染，失败回退；原自由聊天行为不变。
 
-- [ ] 先写编造引用、旧revision、缺限制、漏子问题、重复、未知字段、超过预算与零响应的失败测试。
-- [ ] 重用现有 Android JSON grammar，明确 JVM decoded contract 与 Android 运行验证区别；两种 API 协议仍由当前传输处理。
-- [ ] 在线已附报告实际传 Snapshot，而非从文本猜字段；本地接同一 engine。保留取消检查、UI generation、隐私与等级策略；清理残余400–600字要求。
-- [ ] 结构化失败回退本地，不向用户显示调试协议；真模型未调用标待验收；提交。
+- [x] 先写编造引用、旧revision、缺限制、漏子问题、重复、未知字段、超过预算与零响应的失败测试。
+- [x] 重用现有 Android JSON grammar，明确 JVM decoded contract 与 Android 运行验证区别；两种 API 协议仍由当前传输处理。
+- [x] 在线已附报告实际传 Snapshot，而非从文本猜字段；本地接同一 engine。保留取消检查、UI generation、隐私与等级策略；清理残余400–600字要求。
+- [x] 结构化失败回退本地，不向用户显示调试协议；真模型未调用标待验收；提交。
 
 ## Task 4：参考资源生成与运行时匹配
 
@@ -60,18 +60,18 @@ Extend `scripts/reference-audit.cjs/test.cjs`; create `agent/reference/Reference
 
 Interfaces: manifest v1 保存研究数量、作者与审核已启用记录；资源生成只含 ready AND enabled。matcher 消费类型化机型/系统/场景/指标/条件，返回 MATCHED/PARTIAL_MATCH/DESCRIPTIVE_ONLY/REJECTED，不产生异常阈值。
 
-- [ ] 先写零ready、品牌排除、审核失败不覆盖、混合场景不能比视频、旧系统、条件未知和电池变体反例。
-- [ ] 生成可追溯资源；当前零可比记录不生成假比较；产品请求可携带明确的基准可用状态和原因。
-- [ ] Node及JVM通过，提交；人工商业/方法核查不因开发完成自动关闭。
+- [x] 先写零ready、品牌排除、审核失败不覆盖、混合场景不能比视频、旧系统、条件未知和电池变体反例。
+- [x] 生成可追溯资源；当前零可比记录不生成假比较；产品请求可携带明确的基准可用状态和原因。
+- [x] Node及JVM通过，提交；人工商业/方法核查不因开发完成自动关闭。
 
 ## Task 5：评测、复核与开发包留存
 
 Extend offline evaluation cases/rubric and docs; cover representative typed contracts, synthetic multi-question regressions and actual K60. 扩展真实模型评测输入格式，不以固定文本/词法CLEAR判准确率。
 
-- [ ] 将新反例、允许结论、必须限制和漏答标准落入评测样例；标人工待审与真实运行分母。
-- [ ] 相关后全量 JVM、Debug/Release Lint、Debug/仪器 APK、Node/Python工具检查，原始K60不跳过。
-- [ ] 独立整体复核；阻断问题先失败后修复并复核；更新真实验收缺口与用户方案阶段状态。
-- [ ] 开发APK单独命名/校验值，正式版哈希核对，Git干净；不安装/发布，真机和真实模型准确率待验收。
+- [x] 将新反例、允许结论、必须限制和漏答标准落入评测样例；标人工待审与真实运行分母。
+- [x] 相关后全量 JVM、Debug/Release Lint、Debug/仪器 APK、Node/Python工具检查，原始K60不跳过。
+- [x] 独立整体复核；阻断问题先失败后修复并复核；更新真实验收缺口与用户方案阶段状态。
+- [x] 开发APK单独命名/校验值，正式版哈希核对，Git干净；不安装/发布，真机和真实模型准确率待验收。
 
 ## Remaining Design Work
 

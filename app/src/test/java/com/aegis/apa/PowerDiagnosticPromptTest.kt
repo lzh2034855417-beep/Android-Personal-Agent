@@ -398,7 +398,7 @@ class PowerDiagnosticPromptTest {
     }
 
     @Test
-    fun healthPromptRequestsCompactAnswer() {
+    fun healthPromptPreservesNecessaryFactsWithoutCharacterTarget() {
         val prompt = buildCloudAnalysisPrompt(
             context,
             "电池容量正常吗",
@@ -408,7 +408,8 @@ class PowerDiagnosticPromptTest {
             "统计周期：自上次充满后"
         )
 
-        assertTrue(prompt.contains("400 至 600 个中文字符以内"))
+        assertFalse(prompt.contains("400 至 600 个中文字符以内"))
+        assertTrue(prompt.contains("不得计算健康度"))
         assertTrue(prompt.contains("没有内容的字段可以省略"))
     }
 }

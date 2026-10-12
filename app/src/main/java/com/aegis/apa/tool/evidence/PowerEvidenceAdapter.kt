@@ -22,12 +22,15 @@ object PowerEvidenceAdapter {
         fun add(id: String, metric: EvidenceMetric, number: Double?, unit: EvidenceUnit,
             subject: EvidenceSubject = EvidenceSubject(), upper: Double? = number,
             origin: EvidenceOrigin = EvidenceOrigin.SYSTEM_ESTIMATE, inputs: List<String> = emptyList(),
-            issues: List<String> = emptyList()) {
+            issues: List<String> = emptyList(), source:String="batterystats") {
             val present = number != null && upper != null && number.isFinite() && upper.isFinite() && number >= 0 && upper >= number
             facts += DiagnosisEvidenceFact(id,metric,subject,
                 if (present) NumericEvidence(number!!,upper!!,unit) else null,
                 if (present) EvidenceState.PRESENT else if (number == null) EvidenceState.MISSING else EvidenceState.INVALID,
-                origin,"batterystats",sourceStatus,window?.id,metric.name.lowercase(),inputs,issues)
+                origin,source,snapshot.sources[source]?.status,if(source=="batterystats") window?.id else null,
+                metric.name.lowercase(),inputs,issues)
+            val status=snapshot.sources[source]?.status
+            if(status!=DiagnosticSourceStatus.AVAILABLE && "${source}:${status ?: "UNKNOWN"}" !in gaps) gaps+="${source}:${status ?: "UNKNOWN"}"
         }
         rawWindow?.let { w ->
             add("window:duration",EvidenceMetric.WINDOW_DURATION,w.durationMillis.toDouble(),EvidenceUnit.MILLISECONDS,origin=EvidenceOrigin.SYSTEM_RECORD)
@@ -57,7 +60,8 @@ object PowerEvidenceAdapter {
                 EvidenceMetric.WAKEUPS to app.wakeupCount, EvidenceMetric.ALARMS to app.alarmCount, EvidenceMetric.JOBS to app.jobCount)) {
                 if (value != null) add("$prefix:${metric.name}",metric,value.toDouble(),
                     if (metric == EvidenceMetric.WAKELOCK_DURATION) EvidenceUnit.MILLISECONDS else EvidenceUnit.COUNT,
-                    subject,origin=EvidenceOrigin.SYSTEM_RECORD)
+                    subject,origin=EvidenceOrigin.SYSTEM_RECORD,
+                    source=when(metric) { EvidenceMetric.WAKEUPS,EvidenceMetric.ALARMS->"alarm";EvidenceMetric.JOBS->"jobscheduler";else->"batterystats" })
             }
         }
         // Length-delimited fields prevent subject/name delimiters from creating ambiguous revisions.

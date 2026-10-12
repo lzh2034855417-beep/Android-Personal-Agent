@@ -7,9 +7,11 @@ import com.aegis.apa.model.PowerDiagnosticSnapshot
 import com.aegis.apa.model.evidence.*
 import com.aegis.apa.tool.evidence.PowerEvidenceAdapter
 import java.util.UUID
+import com.aegis.apa.agent.reference.ApprovedReferenceCatalog
 
 object DiagnosisEngine {
-    fun prepare(snapshot:PowerDiagnosticSnapshot,question:String,language:AppLanguage):DiagnosisRequest {
+    fun prepare(snapshot:PowerDiagnosticSnapshot,question:String,language:AppLanguage,
+        references:ApprovedReferenceCatalog=ApprovedReferenceCatalog.UNAVAILABLE):DiagnosisRequest {
         val evidence=PowerEvidenceAdapter.from(snapshot)
         val plan=QuestionPlanner.plan(question)
         val en=language==AppLanguage.EN
@@ -35,7 +37,7 @@ object DiagnosisEngine {
             val facts=evidence.facts.filter { it.metric in metrics && it.state==EvidenceState.PRESENT &&
                 (it.subject.packages.isEmpty() && it.subject.uid==null || it.subject.uid in relevantUids || it.conflictIds.isNotEmpty()) }
                 .let { rows-> rows.filter { it.conflictIds.isEmpty() } + rows.filter { it.conflictIds.isNotEmpty() }.take(2) }
-            val body=when(q.topic) {
+            val coreBody=when(q.topic) {
                 DiagnosisTopic.DRAIN_RATE->LocalPowerAnswerBuilder.build(snapshot,if(en) "Is my battery drain rate normal?" else "今天耗电快不快",language)
                 DiagnosisTopic.RUNTIME->if(plan.continuousUsage) text(
                     "这份累计耗电包含待机，不能算出还能连续看视频或游戏多久；需要相应连续使用场景的独立观察。",
@@ -57,6 +59,9 @@ object DiagnosisEngine {
                     "Battery consumption cannot establish a heat cause; sensor, charging and workload context are required. One reading cannot establish a fault.")
                 DiagnosisTopic.OTHER->LocalPowerAnswerBuilder.build(snapshot,question,language)
             }
+            val body=coreBody + if(q.topic==DiagnosisTopic.BACKGROUND_RISK && facts.any { it.source in setOf("alarm","jobscheduler") && it.windowId==null })
+                text("\n唤醒、闹钟或任务计数的窗口未确认，不能换算成本周期频率或作为已确认原因。",
+                    "\nThe wakeup, alarm or job counting window is unconfirmed; do not convert it into this period's frequency or a confirmed cause.") else ""
             val support=when {
                 q.topic==DiagnosisTopic.RUNTIME && plan.continuousUsage->DiagnosisSupport.NOT_COMPARABLE
                 facts.isEmpty()->DiagnosisSupport.INSUFFICIENT
@@ -71,7 +76,7 @@ object DiagnosisEngine {
             }
             DiagnosisClaim("c${i+1}",q.id,q.topic,support,body,facts.map { it.id },listOf("limit:${q.id}"),notes)
         }
-        return DiagnosisRequest(UUID.randomUUID().toString(),evidence,plan,language,claims)
+        return DiagnosisRequest(UUID.randomUUID().toString(),evidence,plan,language,claims,references)
     }
     /** Other domains retain their existing context/Root paths until their typed adapters land. */
     fun supportsStructured(request:DiagnosisRequest)=request.plan.questions.all { it.topic in setOf(

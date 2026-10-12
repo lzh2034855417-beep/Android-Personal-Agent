@@ -370,3 +370,12 @@ After the approved branch was locally synchronized to `D:/AndroidPersonalAgent`,
 - 独立复核发现数据集级 independent_reviewed 误作逐机型声明，已补失败回归修复；生成命令 --write、产物一致性 --check 成功。采集器先审核再原子替换，导入脚本作为模块不启动采集。
 - CI 已加入离线测试与产物一致性步骤，远端尚未运行。本轮未改 Android 产品代码，未重新构建/安装 APK，未将前一轮 796 项 Android 测试当成本轮新执行结果；正式 0.3.1 保留。
 - 技术债 TD-03/TD-06 文档按当前代码更正：CI、Job 生命周期及有界并发排空已实现，但远端 CI 与 Root 真机验收仍保留，不能只靠旧待办描述重复改代码。
+
+
+### 0.3.2 证据契约核心链路（2026-10-12）
+
+- 打通类型化证据、复合问题与本地目录、结构化引用验证及本地回退。证据版本、源状态、统计冲突、分身/共享组保留；报告替换与取消不回写旧结果。总量和后台排序独立，后台零估算不能证明正常。
+- 设置 APA_K60_TEST_REPORT 后执行全量 testDebugUnitTest lintDebug lintRelease assembleDebug assembleDebugAndroidTest --offline --no-daemon --console=plain 成功。826 项 JVM，0 failures/errors/skipped，原始私有 K60 ZIP 验收实际执行；Debug/Release Lint各0错误33警告，开发和仪器APK构建成功。
+- Node参考审核20项及产物一致性通过；Python离线评测25项通过。沙箱临时文件权限导致的工具测试失败在获准完整执行环境中重跑通过，未改变原子替换或测试逻辑绕过。
+- 参考资源70条研究、0条批准可用；聊天只有基准可用状态，运行时匹配模块已测，用户场景数值比较待接入。协议模拟不等于真实模型；仪器测试未运行，vivo/iQOO、普通用户理解、跨轮对象与120场景冻结集待验收/后续实现。
+- 0.3.1正式包SHA256保持676C10DB59EDCBCD0668BFF5DCDCCC55795101D4D51BFB9AFE63C180274F9E03。独立0.3.2开发包刷新，未安装或发布。完整阶段状态见当前实施记录。

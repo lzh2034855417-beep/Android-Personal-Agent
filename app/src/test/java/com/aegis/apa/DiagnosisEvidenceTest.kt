@@ -79,4 +79,17 @@ class DiagnosisEvidenceTest {
         val b=PowerEvidenceAdapter.from(sample(listOf(AppPowerEvidence(10001,listOf("com.a"),listOf("com.b"),10.0,sharedUid=true))))
         assertNotEquals(a.revision,b.revision)
     }
+    @Test fun alarmAndJobCountersKeepTheirOwnUnknownWindowsAndSourceStatuses() {
+        val s=sample(listOf(AppPowerEvidence(10001,listOf("com.fixture"),wakeupCount=12,alarmCount=13,jobCount=14)))
+            .copy(sources=mapOf("batterystats" to DiagnosticSourceResult("batterystats",DiagnosticSourceStatus.AVAILABLE),
+                "alarm" to DiagnosticSourceResult("alarm",DiagnosticSourceStatus.TRUNCATED),
+                "jobscheduler" to DiagnosticSourceResult("jobscheduler",DiagnosticSourceStatus.TIMED_OUT)))
+        val b=PowerEvidenceAdapter.from(s)
+        for(metric in listOf(EvidenceMetric.WAKEUPS,EvidenceMetric.ALARMS)) {
+            val f=b.facts.single { it.metric==metric };assertEquals("alarm",f.source)
+            assertEquals(DiagnosticSourceStatus.TRUNCATED,f.sourceStatus);assertNull(f.windowId)
+        }
+        val job=b.facts.single { it.metric==EvidenceMetric.JOBS }
+        assertEquals("jobscheduler",job.source);assertEquals(DiagnosticSourceStatus.TIMED_OUT,job.sourceStatus);assertNull(job.windowId)
+    }
 }

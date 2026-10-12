@@ -4,6 +4,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import com.aegis.apa.agent.diagnosis.*
 import com.aegis.apa.model.PowerDiagnosticSnapshot
+import com.aegis.apa.agent.reference.ApprovedReferenceCatalog
 
 data class CloudProviderConfig(
     val name: String,
@@ -330,6 +331,7 @@ object CloudLlmProvider {
         language: com.aegis.apa.localization.AppLanguage = com.aegis.apa.localization.AppLanguage.ZH_CN,
         cancellation: CloudRequestCancellation = CloudRequestCancellation(),
         diagnosticSnapshot: PowerDiagnosticSnapshot? = null,
+        referenceCatalog: ApprovedReferenceCatalog = ApprovedReferenceCatalog.UNAVAILABLE,
         transport: (CloudProviderConfig, StoredApiKey, String, CloudRequestCancellation) -> String = CloudHttpTransport::post
     ): AgentReport {
         cancellation.ensureActive()
@@ -343,7 +345,7 @@ object CloudLlmProvider {
         val adviceScope = AdviceCapabilityPolicy.cloudAdviceScope(selectedLevel, hasDeviceEvidence)
         val deviceAdviceMode = adviceScope != CloudAdviceScope.GENERAL
         val prepared = diagnosticSnapshot?.takeIf { powerDiagnosticReport != null }?.let {
-            DiagnosisEngine.prepare(it,userQuestion,language)
+            DiagnosisEngine.prepare(it,userQuestion,language,referenceCatalog)
         }?.takeIf(DiagnosisEngine::supportsStructured)
         val contractPayload = prepared?.let(DiagnosisPayload::build)
         if (prepared != null && contractPayload == null) return AgentReport(prepared.renderLocal(),emptyList(),
