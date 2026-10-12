@@ -61,6 +61,8 @@ Negative disclaimers such as “I cannot kill apps or read kernel wakelocks” /
 
 ## 0.3.2 结构化契约离线检查
 
+真实或本地运行的绑定、人工语义评分、原始/显示阶段和分组配对见 [语义评审工具](semantic-review.md)。该工具和契约筛查用途不同，两者通过都不能替代真实设备验收。
+
 `scripts/ai_eval/diagnosis_contract.py requests.json responses.json` 检查实际捕获的本地契约与原始模型 JSON。requests 为 case-id 到 `{requestId,bundleRevision,claims}` 的映射；每条 claim 含 questionId、claimId、factIds、requiredCaveatIds、allowedNoteIds。responses 为同一 case-id 到未经修改的 JSON 字符串。请求与响应必须来自同一次捕获，不可用示例 ID 替换；不保存 API Key 或原始私人报告到 Git。
 
 PASS 只表示版本、引用、问题覆盖及限制符合本次契约；不能证明意图分类、本地事实选择和解释正确。语义评审始终 PENDING，缺失响应不算成功，不计算准确率。真实运行还须另记模型、日期、App 版本、最终提示词及显示结果。12 个基础场景见 [验收场景](diagnosis-scenarios.md)，未运行的场景不能计为已通过。

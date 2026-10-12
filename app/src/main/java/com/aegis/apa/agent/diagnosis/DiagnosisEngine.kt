@@ -17,7 +17,10 @@ object DiagnosisEngine {
         val en=language==AppLanguage.EN
         fun text(zh:String,english:String)=if(en) english else zh
         val claims=plan.questions.mapIndexed { i,q->
-            val metrics=when(q.topic) {
+            val selection=AppSubjectResolver.resolve(q.text,snapshot.apps)
+            val scoped=selection.state!=AppSubjectState.DEVICE && q.topic in setOf(DiagnosisTopic.DRAIN_RATE,DiagnosisTopic.RUNTIME,
+                DiagnosisTopic.TOTAL_CONSUMPTION,DiagnosisTopic.BACKGROUND_CONSUMPTION,DiagnosisTopic.BACKGROUND_RISK,DiagnosisTopic.ACTION)
+            val metrics=if(scoped) setOf(EvidenceMetric.APP_TOTAL,EvidenceMetric.APP_BACKGROUND) else when(q.topic) {
                 DiagnosisTopic.DRAIN_RATE,DiagnosisTopic.RUNTIME->setOf(EvidenceMetric.DRAIN_RATE,EvidenceMetric.PERCENT_RATE,EvidenceMetric.WINDOW_DURATION,EvidenceMetric.WINDOW_CAPACITY,EvidenceMetric.WINDOW_DRAIN)
                 DiagnosisTopic.TOTAL_CONSUMPTION->setOf(EvidenceMetric.APP_TOTAL,EvidenceMetric.WINDOW_DRAIN,EvidenceMetric.WINDOW_DURATION)
                 DiagnosisTopic.BACKGROUND_CONSUMPTION->setOf(EvidenceMetric.APP_BACKGROUND,EvidenceMetric.APP_TOTAL,EvidenceMetric.WINDOW_DURATION)
@@ -29,15 +32,18 @@ object DiagnosisEngine {
                 DiagnosisTopic.BACKGROUND_CONSUMPTION->AppPowerRanking.comparableBackgroundApps(snapshot)
                 else->emptyList()
             }
-            val relevantUids=when(q.topic) {
+            val relevantUids=if(scoped) selection.rows.map { it.uid }.toSet() else when(q.topic) {
                 DiagnosisTopic.TOTAL_CONSUMPTION,DiagnosisTopic.BACKGROUND_CONSUMPTION->ranked.take(3).map { it.uid }.toSet()
                 DiagnosisTopic.BACKGROUND_RISK->snapshot.localVerdict?.backgroundSuspects.orEmpty().take(3).map { it.uid }.toSet()
                 else->emptySet()
             }
             val facts=evidence.facts.filter { it.metric in metrics && it.state==EvidenceState.PRESENT &&
-                (it.subject.packages.isEmpty() && it.subject.uid==null || it.subject.uid in relevantUids || it.conflictIds.isNotEmpty()) }
+                (if(scoped) selection.rows.any { row->it.subject.uid==row.uid && it.subject.packages.any { p->p in row.packageNames } }
+                else (it.subject.packages.isEmpty() && it.subject.uid==null || it.subject.uid in relevantUids || it.conflictIds.isNotEmpty())) }
                 .let { rows-> rows.filter { it.conflictIds.isEmpty() } + rows.filter { it.conflictIds.isNotEmpty() }.take(2) }
-            val coreBody=when(q.topic) {
+            val coreBody=if(scoped) AppSubjectAnswer.build(selection,q.topic,snapshot,language) else when(q.topic) {
+                DiagnosisTopic.CLARIFICATION->text("还不能确定你这部分想问的指标：${q.text}。请说明是耗电总量、后台耗电还是速度；不会跳过这部分或拿其他问题代答。",
+                    "The requested metric in this part is unclear: ${q.text}. Is it total consumption, background consumption or speed? This part cannot be silently replaced by another question.")
                 DiagnosisTopic.DRAIN_RATE->LocalPowerAnswerBuilder.build(snapshot,if(en) "Is my battery drain rate normal?" else "今天耗电快不快",language)
                 DiagnosisTopic.RUNTIME->if(plan.continuousUsage) text(
                     "这份累计耗电包含待机，不能算出还能连续看视频或游戏多久；需要相应连续使用场景的独立观察。",
@@ -63,9 +69,10 @@ object DiagnosisEngine {
                 text("\n唤醒、闹钟或任务计数的窗口未确认，不能换算成本周期频率或作为已确认原因。",
                     "\nThe wakeup, alarm or job counting window is unconfirmed; do not convert it into this period's frequency or a confirmed cause.") else ""
             val support=when {
+                selection.state==AppSubjectState.CONFLICTING && scoped->DiagnosisSupport.CONFLICTING
                 q.topic==DiagnosisTopic.RUNTIME && plan.continuousUsage->DiagnosisSupport.NOT_COMPARABLE
                 facts.isEmpty()->DiagnosisSupport.INSUFFICIENT
-                evidence.conflicts.isNotEmpty()->DiagnosisSupport.CONFLICTING
+                facts.any { it.conflictIds.isNotEmpty() }->DiagnosisSupport.CONFLICTING
                 else->DiagnosisSupport.PARTIAL
             }
             val notes=when(q.topic) {
@@ -81,5 +88,5 @@ object DiagnosisEngine {
     /** Other domains retain their existing context/Root paths until their typed adapters land. */
     fun supportsStructured(request:DiagnosisRequest)=request.plan.questions.all { it.topic in setOf(
         DiagnosisTopic.DRAIN_RATE,DiagnosisTopic.RUNTIME,DiagnosisTopic.TOTAL_CONSUMPTION,
-        DiagnosisTopic.BACKGROUND_CONSUMPTION,DiagnosisTopic.BACKGROUND_RISK,DiagnosisTopic.ACTION) }
+        DiagnosisTopic.BACKGROUND_CONSUMPTION,DiagnosisTopic.BACKGROUND_RISK,DiagnosisTopic.ACTION,DiagnosisTopic.CLARIFICATION) }
 }
