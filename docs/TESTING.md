@@ -402,3 +402,28 @@ After the approved branch was locally synchronized to `D:/AndroidPersonalAgent`,
 - 23项新增JVM回归覆盖否定、问题/假设/引述、口述范围、异步窗口完成/替换、撤回、SavedState与活动检查点恢复。独立静态复核提出路径已闭环；有限句式和附报告范围仍有明确限制。
 - 设置APA_K60_TEST_REPORT后全量testDebugUnitTest lintDebug lintRelease assembleDebug assembleDebugAndroidTest --offline --no-daemon --console=plain成功：878 JVM，0失败/错误/跳过，原始K60实际8.567秒；Lint Debug/Release各0错误33警告，Debug及AndroidTest APK编译成功。Python46、Node20、语料产物一致性与参考审核检查通过。
 - 无报告聊天、真实在线模型、Android仪器和vivo/iQOO实机待验证。研究资源70条、0启用，不宣称外部基准已可比较。独立开发APK SHA256 14EA35B0D7538B9145712C83E4B051939D4DE3029998EDE19B10956E21D8ADA0；正式0.3.1哈希再次核对不变，未安装或发布。
+
+
+### 小米 15 非诊断二进制段落（2026-10-12）
+
+- 用户外层 ZIP 为 176,147,096 字节，包含嵌套 bugreport ZIP；主文本为 186,695,363 字节，其中约 2,948,033 个 NUL。原生产提取器返回 UNSUPPORTED_FORMAT / signature=zip;text=nul_limit。主要 NUL 位于非白名单 Wi-Fi 服务，不能把它当作整个诊断报告无效。
+- 新增嵌套非白名单服务与污染数值回归先失败。服务标记支持含 `/` 与 `:` 的 Binder 实例名，以退出上一诊断段落；NUL 密度仅统计诊断白名单原始字符数，含 NUL 的诊断行不拼接、不保留，并标记该来源 TRUNCATED。修正旧测试中删除 NUL 后重建数字的期待。大小、取消、嵌套深度、路径和段落上限保持。
+- 最终 Release 生产类以默认配置复测原 ZIP 成功：Xiaomi / 24129PN74C / API 36；132 个合并应用条目，其中 120 个带耗电值、106 个有包名映射；周期 7,361,185 ms，实际耗电 1426 mAh。batterystats 与 packages 均未截断；唤醒锁时长仍为 NOT_PARSED。
+- 生产硬件解析读出 DDR MR Manufacturer ID 0x6（SK hynix）、Qualcomm Device Type 0x8（LPDDR5 类型码）、MICRON UFS 4.0。类型码不推断 LPDDR5X 营销规格；异机报告不覆盖当前手机硬件缓存。
+- 同一 Release 生产类复测 iQOO 原 ZIP 仍成功；775 项 JVM 测试 0 failures/errors/skips，Debug/Release Lint 0 错误；Debug、仪器及原签名 Release 包构建通过。未将原始报告加入仓库、未调用模型、未执行小米 15 实机界面测试。
+
+### iQOO V2425A 大报告导入（2026-10-12）
+
+- 用户原 ZIP 的主报告为 208,572,166 字节。原生产提取器在 192 MiB 限制下返回 ENTRY_TOO_LARGE；临时仅扩大限制虽可导入，但约 35 MB Battery History 占满 12 MiB 保留段落，实际耗电统计未读出。
+- 两项新增回归先失败后通过：超过旧限制的有界流式文本；长历史流水后仍保留统计汇总。默认主报告／总量限制改为 256 MiB，逐行跳过不被诊断解析器消费的 Battery History，其他行长、段落、条目、取消、路径与解压限制保留。
+- 设备页新增导入拒绝、异常和取消提示；成功但没有可识别硬件字段时说明可在 Agent 查看耗电诊断，不把缺少厂商数据当作导入失败。
+- 最终 Release 生产类使用默认限制复测原 ZIP 成功：vivo / V2425A / API 36；182 个耗电条目、157 个有包名映射；耗电窗口 61,137,458 ms，实际耗电 1096 mAh。batterystats 汇总为 998,086 字符，未截断。packages 仍达 10 MiB 限制并保持 TRUNCATED；唤醒锁时长 NOT_PARSED，不能宣称完整归因。
+- 当前提取器未读出 RAM／UFS 厂商字段；扫描原报告没有找到现有明确厂商／编号格式，不能据此推断厂商或硬件质量。报告容量值 2556 mAh 不用于证明锁容、健康度或完整电池容量。
+- 773 项 JVM 测试，0 failures/errors/skips；Debug Lint 0 错误 / 35 警告，Release Lint 0 错误 / 33 警告；Debug、仪器与正式签名 Release APK 构建通过。签名配置沿用主项目，不读取或输出凭据。原始报告未加入仓库，未请求模型、未安装手机、未运行设备仪器测试、未发布。
+
+### 0.3.1 导入修复合并至 0.3.2（2026-10-13）
+
+- 来源：0.3.1 独立提交 ee23811；目标：codex/apa-0.3.2-output / work/output-032。产品代码自动合并，测试文档冲突以保留 0.3.2 所有记录并追加 OEM 记录解决。0.3.2 对象识别、多轮引用及用户声明纠正保持，版本 0.3.2-dev / versionCode 7。
+- 完整离线命令 testDebugUnitTest lintDebug lintRelease assembleDebug assembleDebugAndroidTest assembleRelease，使用既有签名配置、APA_K60_TEST_REPORT 指向本地原样本：882 项 JVM / 108 套件，0 failures/errors/skips；K60 原报告验收实际执行通过（6.762 秒）。46 项 Python、20 项 Node 测试通过；两种 Lint 0 错误，Debug、仪器与签名 Release 包构建成功。
+- 合并后的 Release 生产解析器以默认限制复测小米 15 原 ZIP：132 个合并条目、120 个耗电值、106 个包名映射，统计窗口和硬件字段与修复版一致；iQOO 原 ZIP：182 个耗电值，157 个映射，统计窗口一致。iQOO packages 仍 TRUNCATED、两份唤醒锁时长仍 NOT_PARSED，未夸大字段覆盖或用户体验。
+- 独立静态复核无阻断问题；正式证书沿用，另存合并测试包。未安装手机、未公开发布、未调用模型、未执行 Android 仪器测试；原始样本和诊断日志未加入 Git。
