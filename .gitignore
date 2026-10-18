@@ -18,3 +18,4 @@ keystore.properties
 __pycache__/
 *.py[cod]
 docs/reference-research/raw/
+/local-testing/

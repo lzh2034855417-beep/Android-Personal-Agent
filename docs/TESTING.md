@@ -427,3 +427,11 @@ After the approved branch was locally synchronized to `D:/AndroidPersonalAgent`,
 - 完整离线命令 testDebugUnitTest lintDebug lintRelease assembleDebug assembleDebugAndroidTest assembleRelease，使用既有签名配置、APA_K60_TEST_REPORT 指向本地原样本：882 项 JVM / 108 套件，0 failures/errors/skips；K60 原报告验收实际执行通过（6.762 秒）。46 项 Python、20 项 Node 测试通过；两种 Lint 0 错误，Debug、仪器与签名 Release 包构建成功。
 - 合并后的 Release 生产解析器以默认限制复测小米 15 原 ZIP：132 个合并条目、120 个耗电值、106 个包名映射，统计窗口和硬件字段与修复版一致；iQOO 原 ZIP：182 个耗电值，157 个映射，统计窗口一致。iQOO packages 仍 TRUNCATED、两份唤醒锁时长仍 NOT_PARSED，未夸大字段覆盖或用户体验。
 - 独立静态复核无阻断问题；正式证书沿用，另存合并测试包。未安装手机、未公开发布、未调用模型、未执行 Android 仪器测试；原始样本和诊断日志未加入 Git。
+
+
+### M0 三原包批次与本地回答审阅（2026-10-18）
+
+- 新增 JVM 三原包用例及 Python 运行器，读取授权本地 manifest，绑定运行编号、样本和输出 SHA-256；缺样本、跳过、失败、旧输出及正文哈希不符都拒绝。原始报告、私人配置和捕获正文保存在忽略的 local-testing，不入 Git。
+- 首次批次 20261018T102810Z-eaac85d0：3 项执行，0 failures/errors/skips；48 条中英文附报告 LOCAL 回答已捕获，状态 PARSER_PASS_ANSWERS_PENDING。审阅范围见 OEM_ANSWER_AUDIT_2026-10-18.md；四类既有产品缺口未伪装为语义通过。
+- 配齐三原包及既有 K60 用例后，全量 JVM 885 项，0 failures/errors/skips，BUILD SUCCESSFUL；既有 Python 46 项、Node 20 项通过。新增 Python 契约测试最终 5 项通过；完整性加固的七个失败断言先复现后修正。
+- 只改工具、测试和文档，无产品运行代码改动，不重打 APK。未安装、发布、执行 Android 仪器或请求在线模型；离线结果不替代手机界面成绩。
