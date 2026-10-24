@@ -15,15 +15,25 @@ data class UserDeclaration(val kind:DeclarationKind,val scope:DeclarationScope,v
 
 /** Narrow, explicit declarations only. Questions, conditionals and requested quotations are excluded. */
 object UserDeclarationParser {
+    // A workload keyword in a question/plan is not evidence that the workload occurred.
+    // Keep this clause-local: an independent factual clause in the same message may still be accepted.
+    private val prospective = Regex("明天|后天|下次|接下来|等会|待会|稍后|即将|(?:打算|准备|计划|想|要)(?:现在|开始|继续|去|先|马上|接着|再){0,3}(?:看视频|刷视频|打游戏|玩游戏|充电|插充电器)|\\b(?:will|shall|would|going to|plan to|planning to|want to|tomorrow|next time|later)\\b")
+    private val inquiry = Regex("怎么|为何|为什么|能不能|能否|可不可以|可否|要不要|还能|能再|能够|可以|能(?:连续|继续|撑|用|玩|看|刷|打|充|坚持)|(?:^|\\s)(?:how|why|when|where|what|who|can|could|should|would)\\b|^(?:am i|is (?:it|my|the)|are (?:we|you)|was i|were (?:we|you))\\b")
+    private val durationInquiry = Regex("多久|多长|几(?:个)?小时|几分钟|多少(?:小时|分钟)")
+    private val elapsedStatement = Regex("(?:已经|已连续).*(?:几(?:个)?小时|几分钟)(?:了|啦)?$")
     fun parse(text:String):List<UserDeclaration> {
         val rows=mutableListOf<UserDeclaration>()
         val correction=Regex("说错|更正|纠正|其实|撤回|而是|actually|correction|retract",RegexOption.IGNORE_CASE).containsMatchIn(text)
-        for(match in Regex("[^，,；;。！？?!\\n]+[！？?!]?").findAll(text)) {
+        // Only sentence-ending ASCII periods split; decimal numbers are not sentence boundaries.
+        val sentences=text.replace(Regex("\\.(?=\\s|$)"),"。")
+        for(match in Regex("[^，,；;。！？?!\\n]+[！？?!]?").findAll(sentences)) {
             val raw=match.value
             val clause=raw.trim().trimEnd('？','?','！','!').lowercase().replace('’','\'')
             val unknown=Regex("不记得|记不清|不确定|不知道|not sure|don't remember|cannot remember|unsure").containsMatchIn(clause)
             if(Regex("你.{0,12}说|他.{0,12}说|她.{0,12}说|舍友|同学|朋友|报告.{0,8}(?:写|显示|说)|according to|(?:he|she|you|they).{0,8}(?:said|says)|[“”\"「」‘`]|(?:^|\\s)'[^\\n]+'(?:\\s|$)").containsMatchIn(clause)) continue
             if(clause.isBlank() || Regex("^(如果|假设|若|请|你说|他说|她说|别人|同学|did i\\b|do i\\b|have i\\b|what if\\b|if\\b|suppose\\b|please\\b)").containsMatchIn(clause) ||
+                prospective.containsMatchIn(clause) || !unknown && (inquiry.containsMatchIn(clause) ||
+                    durationInquiry.containsMatchIn(clause) && !elapsedStatement.containsMatchIn(clause)) ||
                 Regex("吗$|[？?]$" ).containsMatchIn(raw.trim()) ||
                 Regex("如果|假设|例如|比如|的话|what if|\\bif\\b|suppose").containsMatchIn(clause) ||
                 !unknown && Regex("是否|是不是|有没有|会不会|会怎样|怎么办|\\bwhether\\b").containsMatchIn(clause)) continue

@@ -435,3 +435,10 @@ After the approved branch was locally synchronized to `D:/AndroidPersonalAgent`,
 - 首次批次 20261018T102810Z-eaac85d0：3 项执行，0 failures/errors/skips；48 条中英文附报告 LOCAL 回答已捕获，状态 PARSER_PASS_ANSWERS_PENDING。审阅范围见 OEM_ANSWER_AUDIT_2026-10-18.md；四类既有产品缺口未伪装为语义通过。
 - 配齐三原包及既有 K60 用例后，全量 JVM 885 项，0 failures/errors/skips，BUILD SUCCESSFUL；既有 Python 46 项、Node 20 项通过。新增 Python 契约测试最终 5 项通过；完整性加固的七个失败断言先复现后修正。
 - 只改工具、测试和文档，无产品运行代码改动，不重打 APK。未安装、发布、执行 Android 仪器或请求在线模型；离线结果不替代手机界面成绩。
+
+### ANSWER-01 无问号场景问题（2026-10-24）
+
+- 明确区分时长/能力/未来意向提问与用户陈述，保留独立事实分句、既有场景、否定/未知与纠正；英文句点分句补齐。新增7项回归先失败后修复，独立复核反例闭环。
+- 最终全量JVM共892：888通过、4跳过、0失败/错误；原K60与三OEM私包测试因当前文件缺失未运行，一键真实验收拒绝缺文件，不声称本轮48回答重放通过。旧实际验收只代表旧批次。
+- Python51与Node20通过；Debug/Release Lint各0错误33警告，Debug/AndroidTest APK编译成功。未运行Android仪器、真实模型、UI或安装升级。有限规则不承诺任意自然语言；ANSWER-02/03/04仍待修复。
+- 独立开发包与校验值已刷新，正式0.3.1发布包SHA256 B5EDF109CE25ECDA239F35BF7A16662584DA1E62D86C7FF637D2E13B0528808A未改变。

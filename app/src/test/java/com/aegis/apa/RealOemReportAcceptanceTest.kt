@@ -73,6 +73,11 @@ class RealOemReportAcceptanceTest {
             val question = if (language == AppLanguage.EN) pair.second else pair.first
             // Mirror the current attached-report branch in MainActivity. No history or sensor refresh.
             val request = DiagnosisConversationContext().prepare(snapshot, question, language).request
+            if (index == 7) {
+                assertTrue("A runtime question must not create a user scene declaration", request.declarations.isEmpty())
+                assertFalse(request.renderLocal().contains("用户口述场景"))
+                assertFalse(request.renderLocal().contains("User-declared scene"))
+            }
             val structured = DiagnosisEngine.supportsStructured(request)
             val core = if (structured) request.renderLocal() else LocalPowerAnswerBuilder.build(snapshot, question, language)
             val displayed = core + if (PowerAnalysisPreflight.classify(question) != PowerQuestionIntent.BATTERY_HEALTH)

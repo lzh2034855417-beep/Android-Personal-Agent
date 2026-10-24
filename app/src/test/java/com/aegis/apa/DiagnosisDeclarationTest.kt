@@ -8,6 +8,60 @@ import org.junit.Test
 import java.time.Instant
 
 class DiagnosisDeclarationTest {
+    @Test fun durationAndMethodQuestionsWithoutPunctuationAreNotSceneOrChargingDeclarations() {
+        for(q in listOf("能连续看视频多久", "现在看视频能用几个小时", "打游戏可以玩多长时间", "看视频怎么这么耗电",
+            "这次观察期间充过电会影响结果吗", "这次观察期间充过电会怎样", "现在正在充电能不能继续观察",
+            "How long can I keep watching videos", "Can I keep gaming", "Should I be charging now",
+            "Am I charging during the observation", "How does charging affect the observation")) {
+            assertTrue(q,UserDeclarationParser.parse(q).isEmpty())
+        }
+    }
+    @Test fun futurePlansDoNotBecomePresentOrPastObservations() {
+        for(q in listOf("我准备现在看视频", "我准备开始看视频", "我准备看视频", "我打算打游戏", "我现在想看视频", "我等会在充电", "下次观察期间充过电再说",
+            "I will be watching videos", "I am going to be charging now", "I plan to keep gaming", "Tomorrow I will be charging")) {
+            assertTrue(q,UserDeclarationParser.parse(q).isEmpty())
+        }
+    }
+    @Test fun runtimeQuestionNeitherCreatesNorOverwritesAcceptedScene() {
+        for((q,lang) in listOf("能连续看视频多久" to AppLanguage.ZH_CN,"How long can I keep watching videos" to AppLanguage.EN)) {
+            val s=sample();val fresh=DiagnosisConversationContext()
+            val request=fresh.prepare(s,q,lang).request
+            assertTrue(q,request.declarations.isEmpty())
+            assertTrue(request.plan.continuousUsage || lang==AppLanguage.EN)
+            assertFalse(request.renderLocal().contains("用户口述场景"))
+            assertTrue(fresh.commit(fresh.prepare(s,"现在正在打游戏",AppLanguage.ZH_CN),s))
+            val followup=fresh.prepare(s,q,lang)
+            assertEquals(DeclarationValue.GAME,followup.request.declarations.single().value)
+            assertTrue(followup.updates.isEmpty())
+        }
+    }
+    @Test fun separateFactualClauseIsPreservedBeforeAProspectiveQuestion() {
+        val zh=UserDeclarationParser.parse("现在正在看视频，能连续看视频多久")
+        assertEquals(DeclarationValue.VIDEO,zh.single().value)
+        assertEquals(DeclarationScope.NOW,zh.single().scope)
+        val en=UserDeclarationParser.parse("I am currently watching videos, how long can I keep watching videos")
+        assertEquals(DeclarationValue.VIDEO,en.single().value)
+        assertEquals(DeclarationScope.NOW,en.single().scope)
+    }
+    @Test fun elapsedStatementAndUncertainMemoryRemainDeclarations() {
+        assertEquals(DeclarationValue.VIDEO,UserDeclarationParser.parse("现在已经看视频几个小时了").single().value)
+        assertEquals(DeclarationValue.UNKNOWN,UserDeclarationParser.parse("不记得现在充电多久").single().value)
+        assertEquals(DeclarationValue.UNKNOWN,UserDeclarationParser.parse("记不清这次观察期间看视频多久").single().value)
+        assertTrue(UserDeclarationParser.parse("现在看视频几个小时了还能够继续看多久").isEmpty())
+    }
+    @Test fun periodSeparatesRealStatementFromAnEnglishQuestion() {
+        for(q in listOf("I am currently watching videos. How long can I keep watching videos",
+            "现在正在看视频. 能连续看视频多久")) {
+            val declaration=UserDeclarationParser.parse(q).single()
+            assertEquals(DeclarationValue.VIDEO,declaration.value)
+            assertEquals(DeclarationScope.NOW,declaration.scope)
+        }
+    }
+    @Test fun elapsedPrefixDoesNotTurnARemainingRuntimeQuestionIntoAnAssertion() {
+        for(q in listOf("现在已经看视频了还能看几个小时", "能连续看视频", "我现在可以看视频", "看视频能撑一天")) {
+            assertTrue(q,UserDeclarationParser.parse(q).isEmpty())
+        }
+    }
     private fun sample()=PowerDiagnosticSnapshot(Instant.EPOCH,10,emptyMap(),emptyList(),
         SystemPowerEvidence(batteryDrainWindow=BatteryDrainWindowEvidence(7200000,5000.0,100.0,true,120.0)),emptyList(),inputSource=DiagnosticInputSource.BUGREPORT)
     @Test fun chargingHasExplicitScopeAndUserOrigin() {

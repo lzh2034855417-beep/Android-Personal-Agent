@@ -43,3 +43,13 @@ E02: 作者输入/真值条目落地；独立人工批准pending。E03: 分组�
 最终testDebugUnitTest lintDebug lintRelease assembleDebug assembleDebugAndroidTest --offline --no-daemon --console=plain成功；APA_K60_TEST_REPORT已设置：878 JVM，0失败/错误/跳过，私有K60生产解析实际8.567秒。Debug/Release Lint各0错误33警告，开发与仪器APK编译成功。Python46、Node20、语料生成一致性及参考审计检查均通过；70研究记录、0启用，未把待审数据当基准。
 开发APK SHA256 14EA35B0D7538B9145712C83E4B051939D4DE3029998EDE19B10956E21D8ADA0，根目录开发包及sha256已刷新；正式0.3.1再次核对676C10DB59EDCBCD0668BFF5DCDCCC55795101D4D51BFB9AFE63C180274F9E03不变。未安装/公开发布/推送，未调用真实云模型，未执行Android仪器。
 额度阶段快照：5小时和周均剩约47%，未操作重置。下一步优先无报告聊天的声明接入、独立真值审阅及真实模型运行器；真实OEM报告仍等用户测试样本，不伪造覆盖。
+
+## 第五批：ANSWER-01无问号问句与声明边界（2026-10-24）
+
+起点0163cb9。Ruling：接续M0真实回答审阅，优先修复P1 ANSWER-01，再推进排行理解Q01；复用隔离output-032，当前批次不扩大为全部领域或全部自然语言实现。采用executing-plans/TDD与一次独立复核；Windows账本沿用。
+UserDeclarationParser新增有限疑问/时长/能力与未来计划过滤，按独立分句判定。无问号“能连续看视频多久”不创建口述场景，不覆盖此前已接受声明；明确已发生/当前陈述、记忆不确定仍保留原有来源与值。英文句点后空白/句尾作为分句边界，避免后句问题吞掉前句事实。未来意向允许“准备现在/开始”等有限中间词；能力问法不被“已经…几个小时”陈述例外放行。OEM q8新增不产生场景声明断言。
+7项新增测试：首4项实际失败后修复；独立复核指出时长陈述误过滤、英文句点分句和未来中间词，补反例实际3失败再修；剩余时长追问再1失败后修复。一次测试函数名笔误编译失败已更正，不当作行为失败证据。复核确认已指出路径闭环，不能代表通用口语无遗漏。
+最终完整命令testDebugUnitTest lintDebug lintRelease assembleDebug assembleDebugAndroidTest --offline --no-daemon --console=plain成功，JVM共892项，888通过、4跳过、0失败/错误。4跳过分别为私有K60测试1项和三OEM原包3项；当前三个ZIP在配置原路径均不可用，指定Downloads/APA搜索未找到，一键验收实际拒绝missing report file: k60，不沿用10月18日成绩或称48回答本轮重放通过。未调用模型或执行UI/仪器。
+Python工具46项及OEM验收契约5项共51通过，Node20通过；Debug/Release Lint各0错误33警告，开发/仪器APK编译成功。独立开发包与SHA256已刷新；正式0.3.1发布包哈希B5EDF109CE25ECDA239F35BF7A16662584DA1E62D86C7FF637D2E13B0528808A核对不变，未安装或公开发布开发版。
+ANSWER-01：代码及合成回归完成，真实三包与实际UI验收仍待原样本。ANSWER-02/03/04未在本批修复，排行理解Q01随后推进；不将它们或长期48项标成已完成。下一步优先已知硬件/领域问答与指标对应展示；原包恢复后运行OEM批次再审阅。
+开发APK SHA256：DE9ECF91F0B26AA4B89D282A050C6C02C1EF745E4703C3F72F1F56F1B10F008C。
