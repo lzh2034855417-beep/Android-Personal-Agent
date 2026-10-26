@@ -1,10 +1,7 @@
 package com.aegis.apa
 
-import com.aegis.apa.agent.AppPowerRanking
+import com.aegis.apa.agent.AttachedReportAnswerBuilder
 import com.aegis.apa.agent.GuidedWireJson
-import com.aegis.apa.agent.LocalPowerAnswerBuilder
-import com.aegis.apa.agent.PowerAnalysisPreflight
-import com.aegis.apa.agent.PowerQuestionIntent
 import com.aegis.apa.agent.diagnosis.DiagnosisConversationContext
 import com.aegis.apa.agent.diagnosis.DiagnosisEngine
 import com.aegis.apa.agent.diagnosis.DiagnosisPayload
@@ -71,7 +68,7 @@ class RealOemReportAcceptanceTest {
             "能连续看视频多久" to "How long can I watch continuous video?")
         val answers = questions.flatMapIndexed { index, pair -> AppLanguage.entries.map { language ->
             val question = if (language == AppLanguage.EN) pair.second else pair.first
-            // Mirror the current attached-report branch in MainActivity. No history or sensor refresh.
+            // Use the same attached-report renderer as MainActivity. No history or sensor refresh.
             val request = DiagnosisConversationContext().prepare(snapshot, question, language).request
             if (index == 7) {
                 assertTrue("A runtime question must not create a user scene declaration", request.declarations.isEmpty())
@@ -79,9 +76,8 @@ class RealOemReportAcceptanceTest {
                 assertFalse(request.renderLocal().contains("User-declared scene"))
             }
             val structured = DiagnosisEngine.supportsStructured(request)
-            val core = if (structured) request.renderLocal() else LocalPowerAnswerBuilder.build(snapshot, question, language)
-            val displayed = core + if (PowerAnalysisPreflight.classify(question) != PowerQuestionIntent.BATTERY_HEALTH)
-                "\n\n" + AppPowerRanking.build(snapshot, language) else ""
+            val core = AttachedReportAnswerBuilder.core(request)
+            val displayed = AttachedReportAnswerBuilder.build(snapshot, request)
             assertTrue(displayed.isNotBlank())
             val used = request.claims.flatMap { it.factIds }.toSet()
             assertTrue("Missing referenced facts", used.all { factId -> request.evidence.facts.any { it.id == factId } })
@@ -90,7 +86,7 @@ class RealOemReportAcceptanceTest {
                 "packages" to fact.subject.packages, "lower" to fact.value?.lower,
                 "upper" to fact.value?.upper, "unit" to fact.value?.unit?.name, "windowId" to fact.windowId) }
             linkedMapOf<String, Any?>("id" to "q${index + 1}-${language.name}", "question" to question,
-                "language" to language.name, "route" to if (structured) "STRUCTURED_LOCAL" else "LEGACY_LOCAL_FALLBACK",
+                "language" to language.name, "route" to if (structured) "STRUCTURED_LOCAL" else "DOMAIN_LOCAL",
                 "coreResponse" to core, "displayedResponse" to displayed, "review" to "PENDING",
                 "responseSha256" to MessageDigest.getInstance("SHA-256").digest(displayed.toByteArray(Charsets.UTF_8))
                     .joinToString("") { "%02x".format(it) },

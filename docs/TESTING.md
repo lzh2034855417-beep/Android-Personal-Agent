@@ -442,3 +442,12 @@ After the approved branch was locally synchronized to `D:/AndroidPersonalAgent`,
 - 最终全量JVM共892：888通过、4跳过、0失败/错误；原K60与三OEM私包测试因当前文件缺失未运行，一键真实验收拒绝缺文件，不声称本轮48回答重放通过。旧实际验收只代表旧批次。
 - Python51与Node20通过；Debug/Release Lint各0错误33警告，Debug/AndroidTest APK编译成功。未运行Android仪器、真实模型、UI或安装升级。有限规则不承诺任意自然语言；ANSWER-02/03/04仍待修复。
 - 独立开发包与校验值已刷新，正式0.3.1发布包SHA256 B5EDF109CE25ECDA239F35BF7A16662584DA1E62D86C7FF637D2E13B0528808A未改变。
+### ANSWER-02/03/04 本地回答与展示（2026-10-26）
+
+- 基线 2a0f2e6，保留 ANSWER-01；新增共享 AttachedReportAnswerBuilder，MainActivity 和 OEM 捕获均使用已准备的本地请求。DOMAIN_LOCAL 不表示云结构化领域已经支持。
+- 报告 RAM／存储字段随同一不可变诊断快照流转；失败来源不认证残留值，ROOT 不变成报告硬件；纯文本、ZIP、嵌套和 bootlog 硬件行损失传播为 TRUNCATED。缺少字段、读取失败和来源不完整分别说明，不读取当前手机缓存补齐。
+- 发热、锁容回答说明证据边界与一个验证步骤；单个 2556 mAh 不证明锁容或健康。总耗电排行只用于逐问题确认的整体总耗电查询，不用于后台指标或已解析应用指代。鼓包提示优先于继续使用／测温建议。
+- 12 项附报告测试及 1 项损坏附件测试新增。六项初始行为反例、英文非电池限容边界、独立复核的三类路径与失败来源说明均实际先失败后修复。损坏附件旧期待调整为 TRUNCATED 空段，同时断言厂商仍未知，未通过拼接污染值取巧。
+- 最终 testDebugUnitTest lintDebug lintRelease assembleDebug assembleDebugAndroidTest --offline --console=plain 成功：905 项 JVM，901 通过、4 跳过、0 failures/errors；4 跳过是 K60 私有原包 1 项、三 OEM 原包 3 项。Debug/Release Lint 各 0 错误、36 警告；开发及仪器 APK 编译成功，未执行仪器。
+- Python 46+6=52 项、Node 20 项通过；原报告运行器明确拒绝 missing report file: k60，没有本轮 48 条新捕获。未调用在线模型、未安装或公开发布。独立复核的小问题保留于实施账本：英文句间空格、存储厂商答复冗余。
+- 根目录开发候选 APA-v0.3.2-dev-debug.apk SHA256：ADD22C7C56201B070594757619ADC7F2C719ED1101247B80D3FE2EFD5CE77B5F；这是开发预览包，不是新正式发布。

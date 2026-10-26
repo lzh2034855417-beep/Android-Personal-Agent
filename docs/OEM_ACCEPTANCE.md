@@ -26,3 +26,5 @@ python scripts/oem_acceptance.py --manifest local-testing/reports.json
 期望值来自此前核对过的原始样本和 TESTING 记录。新报告不能随意替换同名配置后更新期待；先人工核对身份、窗口、数值、字段状态，再审查修改用例。当前 iQOO 包名截断是显式已知限制。
 
 捕获会包含报告中的应用包名／UID及本地回答，按私人数据处理。原报告、配置和输出都保留本机；`local-testing/` 不入 Git。审阅结论须绑定 runId、样本和完整输出哈希，不能沿用旧批准。人工、独立模型、作者自审分别标记。
+
+2026-10-26：MainActivity 与用例共用 AttachedReportAnswerBuilder。领域回答标为 DOMAIN_LOCAL，旧捕获 LEGACY_LOCAL_FALLBACK 仍可识别；这两种都不是模型调用。总耗电排行只在未指定应用的总耗电问题附加。硬件字段来自同一报告快照，不使用当前设备缓存；截断和未知必须在正文说明。

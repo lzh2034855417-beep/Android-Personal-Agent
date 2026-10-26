@@ -4,6 +4,8 @@ import com.aegis.apa.agent.LocalPowerAttributionEngine
 import com.aegis.apa.agent.PowerDiagnosticFindingEngine
 import com.aegis.apa.model.DiagnosticInputSource
 import com.aegis.apa.model.PowerDiagnosticSnapshot
+import com.aegis.apa.model.DiagnosticSourceStatus
+import com.aegis.apa.model.ReportHardwareEvidence
 import java.time.Instant
 
 object PowerDiagnosticPipeline {
@@ -33,6 +35,17 @@ object PowerDiagnosticPipeline {
         )
         val sourced = parsed.copy(
             inputSource = inputSource,
+            reportHardware = if (inputSource == DiagnosticInputSource.BUGREPORT) {
+                sections.singleOrNull { it.source == "hardware" }?.let { section ->
+                    if (section.status !in setOf(DiagnosticSourceStatus.AVAILABLE, DiagnosticSourceStatus.TRUNCATED)) {
+                        return@let ReportHardwareEvidence(null, null, section.status)
+                    }
+                    val clean = section.output.lineSequence().filterNot { '\u0000' in it }.joinToString("\n")
+                    val hardware = DeviceProfileParser.parse(clean, DeviceProfileAccess.STANDARD).hardwareSupplyInfo
+                    ReportHardwareEvidence(hardware?.ramVendor, hardware?.storageVendor,
+                        if (section.truncated || '\u0000' in section.output) DiagnosticSourceStatus.TRUNCATED else section.status)
+                }
+            } else null,
             verificationMetadata = DiagnosticWindowMetadataParser.parse(sections, verificationHeaderFields),
             apps = parsed.apps.map { app ->
                 app.copy(

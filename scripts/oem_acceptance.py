@@ -63,7 +63,7 @@ def validate_capture(row, sample_id, run_id, sample_hash):
         ids.append(answer['id'])
         if answer['id'] not in expected_ids or answer.get('language') != answer['id'].split('-', 1)[1]:
             raise ValueError('Unexpected question or language coverage')
-        if answer.get('route') not in ('STRUCTURED_LOCAL', 'LEGACY_LOCAL_FALLBACK'):
+        if answer.get('route') not in ('STRUCTURED_LOCAL', 'DOMAIN_LOCAL', 'LEGACY_LOCAL_FALLBACK'):
             raise ValueError('Invalid local answer route')
         for field in ('question', 'coreResponse'):
             if not isinstance(answer.get(field), str) or not answer[field].strip():

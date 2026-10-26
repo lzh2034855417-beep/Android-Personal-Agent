@@ -52,17 +52,18 @@ object DiagnosisEngine {
                 DiagnosisTopic.TOTAL_CONSUMPTION->LocalPowerAnswerBuilder.build(snapshot,if(en) "Which app uses the most battery?" else "哪个应用最费电",language)
                 DiagnosisTopic.BACKGROUND_CONSUMPTION->LocalPowerAnswerBuilder.build(snapshot,if(en) "Which app uses the most battery in the background?" else "后台哪个应用耗电最多",language)
                 DiagnosisTopic.BACKGROUND_RISK->LocalPowerAnswerBuilder.build(snapshot,if(en) "Which app causes background battery drain?" else "哪个应用后台耗电",language)
-                DiagnosisTopic.BATTERY_HEALTH->LocalPowerAnswerBuilder.build(snapshot,question,language)
+                DiagnosisTopic.BATTERY_HEALTH->LocalPowerAnswerBuilder.build(snapshot,q.text,language)
                 DiagnosisTopic.ACTION->text("耗电排名不等于异常；仅凭这份估算不能决定关闭或限制某应用。已有风险和建议应按各自证据核对。",
                     "A consumption ranking does not prove an anomaly or justify stopping or restricting an app. Check any existing risk and advice against its own evidence.")
                 DiagnosisTopic.MEMORY->text("这份耗电证据没有内存占用及卡顿原因的有效测量，不能用耗电量判断内存问题。",
                     "This drain evidence has no valid memory-usage or lag measurement; battery consumption cannot diagnose a memory issue.")
                 DiagnosisTopic.STORAGE->text("这份耗电证据不能判断存储空间问题，需要本机可用空间等存储数据。",
                     "This drain evidence cannot diagnose storage issues; device storage measurements are needed.")
-                DiagnosisTopic.HARDWARE->text("这份耗电证据不能确认硬件厂商或规格；应以设备页已读取的硬件字段及其来源为准，不按型号猜测。",
-                    "This drain evidence cannot identify hardware vendors or specifications; use the device page's measured fields and sources, not model-based guesses.")
+                DiagnosisTopic.HARDWARE->reportHardwareAnswer(snapshot,q.text,language)
                 DiagnosisTopic.HEAT->text("耗电量不能确认发热原因；需要温度传感器、充电状态和使用负载背景，单次读数不能判定故障。",
-                    "Battery consumption cannot establish a heat cause; sensor, charging and workload context are required. One reading cannot establish a fault.")
+                    "Battery consumption cannot establish a heat cause; temperature, charging and workload context are required. One reading cannot establish a fault.") + text(
+                    "先在同一使用场景记录一次温度和是否充电，再比较相同条件下的变化；不要把电池温度当成芯片温度。",
+                    "Start by recording temperature and charging state during the same activity, then compare under the same conditions. Battery temperature is not chip temperature.")
                 DiagnosisTopic.OTHER->LocalPowerAnswerBuilder.build(snapshot,question,language)
             }
             val body=coreBody + if(q.topic==DiagnosisTopic.BACKGROUND_RISK && facts.any { it.source in setOf("alarm","jobscheduler") && it.windowId==null })
@@ -84,6 +85,31 @@ object DiagnosisEngine {
             DiagnosisClaim("c${i+1}",q.id,q.topic,support,body,facts.map { it.id },listOf("limit:${q.id}"),notes)
         }
         return DiagnosisRequest(UUID.randomUUID().toString(),evidence,plan,language,claims,references)
+    }
+    private fun reportHardwareAnswer(snapshot:PowerDiagnosticSnapshot,question:String,language:AppLanguage):String {
+        val en=language==AppLanguage.EN
+        fun text(zh:String,english:String)=if(en) english else zh
+        val ram=listOf("ram","内存").any { question.contains(it,true) }
+        val storage=listOf("ufs","rom","存储","storage","flash").any { question.contains(it,true) }
+        if(!ram && !storage) return text("请说明要查 RAM 还是存储厂商；只使用这份报告的字段，不按型号猜测。",
+            "Do you mean the RAM or storage vendor? Only fields from this report are used; model names are not vendor evidence.")
+        val hardware=snapshot.reportHardware
+        if(hardware!=null && hardware.status !in setOf(com.aegis.apa.model.DiagnosticSourceStatus.AVAILABLE,
+                com.aegis.apa.model.DiagnosticSourceStatus.TRUNCATED)) return text(
+            "这份报告的硬件来源未成功读取，未获得可识别的 RAM 或存储厂商字段，不能确认厂商；不使用当前手机缓存补齐。",
+            "The hardware source in this report could not be read successfully; no identifiable RAM or storage vendor fields are available. Current-device caches are not substituted.")
+        return buildList {
+            if(ram) add(hardware?.ramVendor?.let { text("这份系统报告的 RAM 厂商字段：$it。","RAM vendor field in this system report: $it.") }
+                ?: text("这份系统报告没有可识别的 RAM 厂商字段，暂时无法确认；导入成功不代表一定提供厂商信息。",
+                    "This system report has no identifiable RAM vendor field, so the vendor is unknown. A successful import does not guarantee this field is provided."))
+            if(storage) add(hardware?.storageVendor?.let { text("这份系统报告的存储厂商字段：$it。","Storage vendor field in this system report: $it.") }
+                ?: text("这份系统报告没有可识别的存储厂商字段，暂时无法确认。","This system report has no identifiable storage vendor field; the vendor is unknown."))
+            if(hardware?.status==com.aegis.apa.model.DiagnosticSourceStatus.TRUNCATED) add(text(
+                "硬件来源不完整；以上仅为保留下来的字段，缺失字段不能补猜。",
+                "The hardware source is incomplete; these are only retained fields. Missing fields cannot be guessed."))
+            add(text("来源限于所附报告，不代表当前手机；厂商名不能单独判断硬件质量。",
+                "The source is the attached report, not necessarily this phone. Vendor names alone do not establish hardware quality."))
+        }.joinToString("\n")
     }
     /** Other domains retain their existing context/Root paths until their typed adapters land. */
     fun supportsStructured(request:DiagnosisRequest)=request.plan.questions.all { it.topic in setOf(

@@ -1132,10 +1132,7 @@ class MainActivity : ComponentActivity() {
                                                     diagnosisPending=session.diagnosisConversation.prepare(captured,question,appLanguage,
                                                         observation=capturedObservation,activeObservation=capturedObservationStart)
                                                     val prepared=diagnosisPending!!.request
-                                                    (if(com.aegis.apa.agent.diagnosis.DiagnosisEngine.supportsStructured(prepared)) prepared.renderLocal()
-                                                    else com.aegis.apa.agent.LocalPowerAnswerBuilder.build(captured,question,appLanguage)) +
-                                                        if(PowerAnalysisPreflight.classify(question)!=PowerQuestionIntent.BATTERY_HEALTH)
-                                                            "\n\n"+com.aegis.apa.agent.AppPowerRanking.build(captured,appLanguage) else ""
+                                                    com.aegis.apa.agent.AttachedReportAnswerBuilder.build(captured,prepared)
                                                 }
                                             }
                                             val fresh = refreshSnapshot()
@@ -1174,10 +1171,6 @@ class MainActivity : ComponentActivity() {
                                 onOnlineAnalyze = { question, selectedLevel, includeAppReport, includeUsageReport, attachedReportLabel, attachedPowerDiagnosticReport ->
                                     val previousMessages = chatMessages
                                     val requestedProvider = ApiSession.provider
-                                    val attachedPowerRanking = powerDiagnostic
-                                        ?.takeIf { attachedPowerDiagnosticReport != null &&
-                                            PowerAnalysisPreflight.classify(question) != PowerQuestionIntent.BATTERY_HEALTH }
-                                        ?.let { com.aegis.apa.agent.AppPowerRanking.build(it, appLanguage) }
                                     val attachedRootBattery = rootBatteryInfo
                                     val attachedDeviceProfile = deviceProfile
                                     val effectiveLevel = AdviceCapabilityPolicy.effectiveLevel(
@@ -1256,8 +1249,11 @@ class MainActivity : ComponentActivity() {
                                             }
                                             session.appendAnalysisMessage(generation, AgentConversationMessage(
                                                 role = MessageRole.ASSISTANT,
-                                                content = result.toChatContent() +
-                                                    (attachedPowerRanking?.let { "\n\n$it" } ?: ""),
+                                                content = result.toChatContent() + (capturedDiagnostic?.let { diagnostic ->
+                                                    diagnosisPending?.request?.let { prepared ->
+                                                        com.aegis.apa.agent.AttachedReportAnswerBuilder.ranking(diagnostic, prepared)
+                                                    }
+                                                }?.let { "\n\n$it" } ?: ""),
                                                 attachedReportLabel = attachedReportLabel,
                                                 source = result.source,
                                                 cloudProvider = requestedProvider,

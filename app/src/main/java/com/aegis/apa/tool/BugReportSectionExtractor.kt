@@ -167,17 +167,20 @@ object BugReportSectionExtractor {
         // Multiple bootlogs can contribute different fields within one archive.
         // Retain only whitelisted values, with the first observation winning conflicts.
         val hardwareFields = linkedMapOf<String, String>()
+        var hardwareIncomplete = false
 
-        fun retainHardware(output: String) {
+        fun retainHardware(output: String, incomplete: Boolean = false) {
+            hardwareIncomplete = hardwareIncomplete || incomplete
             output.lineSequence().forEach { collectHardwareLine(it, hardwareFields) }
         }
 
         fun completedReport(): BugReportReadResult.Success? = reportSections?.let { sections ->
-            val hardwareSection = hardwareFields.takeIf { it.isNotEmpty() }?.let { fields ->
+            val hardwareSection = hardwareFields.takeIf { it.isNotEmpty() || hardwareIncomplete }?.let { fields ->
                 RawDiagnosticSection(
                     source = "hardware",
-                    status = DiagnosticSourceStatus.AVAILABLE,
-                    output = fields.entries.joinToString("\n") { (label, value) -> "$label = $value" }
+                    status = if (hardwareIncomplete) DiagnosticSourceStatus.TRUNCATED else DiagnosticSourceStatus.AVAILABLE,
+                    output = fields.entries.joinToString("\n") { (label, value) -> "$label = $value" },
+                    truncated = hardwareIncomplete
                 )
             }
             BugReportReadResult.Success(
@@ -224,7 +227,7 @@ object BugReportSectionExtractor {
                                     reportSections = nested.sections.filterNot { it.source == "hardware" }
                                     verificationHeaderFields = nested.verificationHeaderFields
                                     nested.sections.firstOrNull { it.source == "hardware" }?.let { nestedHardware ->
-                                        retainHardware(nestedHardware.output)
+                                        retainHardware(nestedHardware.output, nestedHardware.truncated || nestedHardware.status == DiagnosticSourceStatus.TRUNCATED)
                                     }
                                 }
                             }
@@ -260,8 +263,8 @@ object BugReportSectionExtractor {
                             }
                             is HardwareRead.Lines -> {
                                 hardwareBytes += read.bytesRead
-                                if (read.output.isNotBlank()) {
-                                    retainHardware(read.output)
+                                if (read.output.isNotBlank() || read.incomplete) {
+                                    retainHardware(read.output, read.incomplete)
                                 }
                             }
                         }
@@ -318,7 +321,9 @@ object BugReportSectionExtractor {
                         is CandidateRead.Sections -> {
                             reportBytes += read.bytesRead
                             reportSections = read.value.filterNot { it.source == "hardware" }
-                            read.value.firstOrNull { it.source == "hardware" }?.let { retainHardware(it.output) }
+                            read.value.firstOrNull { it.source == "hardware" }?.let {
+                                retainHardware(it.output, it.truncated || it.status == DiagnosticSourceStatus.TRUNCATED)
+                            }
                             verificationHeaderFields = read.verificationHeaderFields
                             zip.closeEntry()
                         }
@@ -365,6 +370,7 @@ object BugReportSectionExtractor {
         fun consumeLine() {
             val value = line.toString().removeSuffix("\r")
             val trimmed = value.trim()
+            if ((lineTruncated || lineHadNul) && looksLikeHardwareLine(value)) truncated += "hardware"
             if (!lineTruncated && !lineHadNul &&
                 (value.contains("DDR", ignoreCase = true) || value.contains("UFS", ignoreCase = true) ||
                     value.contains("Manufacturer ID", ignoreCase = true))) {
@@ -473,7 +479,7 @@ object BugReportSectionExtractor {
             if (bounded.bytesRead == 0L || outputs.isEmpty()) {
                 CandidateRead.Empty(bounded.bytesRead)
             } else {
-                if (hardwareFields.isNotEmpty()) {
+                if (hardwareFields.isNotEmpty() || "hardware" in truncated) {
                     outputs["hardware"] = StringBuilder(hardwareFields.entries.joinToString("\n") {
                         (label, field) -> "$label = $field"
                     })
@@ -519,7 +525,8 @@ object BugReportSectionExtractor {
             val bounded = CheckedInputStream(input, minOf(entryLimit, 4096L), totalRemaining, isCancelled)
             return try {
                 val text = bounded.readBytes().toString(Charsets.UTF_8)
-                HardwareRead.Lines(RamReportCompatibility.attachmentFields(attachmentName, text), bounded.bytesRead)
+                HardwareRead.Lines(RamReportCompatibility.attachmentFields(attachmentName, text), bounded.bytesRead,
+                    incomplete = '\u0000' in text)
             } catch (_: CancelledReadException) {
                 HardwareRead.Cancelled
             } catch (error: LimitReadException) {
@@ -531,9 +538,11 @@ object BugReportSectionExtractor {
         val line = StringBuilder()
         var lineTruncated = false
         var lineHadNul = false
+        var hardwareIncomplete = false
 
         fun consumeLine() {
             val value = line.toString().removeSuffix("\r").trim()
+            if ((lineTruncated || lineHadNul) && looksLikeHardwareLine(value)) hardwareIncomplete = true
             if (!lineTruncated && !lineHadNul) {
                 collectHardwareLine(value, fields)
             }
@@ -563,7 +572,8 @@ object BugReportSectionExtractor {
             if (line.isNotEmpty() || lineTruncated) consumeLine()
             HardwareRead.Lines(
                 output = fields.entries.joinToString("\n") { (label, value) -> "$label = $value" },
-                bytesRead = bounded.bytesRead
+                bytesRead = bounded.bytesRead,
+                incomplete = hardwareIncomplete
             )
         } catch (_: CancelledReadException) {
             HardwareRead.Cancelled
@@ -581,6 +591,9 @@ object BugReportSectionExtractor {
             if (label !in fields) pattern.find(line)?.groupValues?.get(1)?.let { fields[label] = it }
         }
     }
+
+    private fun looksLikeHardwareLine(line: String): Boolean =
+        listOf("DDR", "UFS", "Manufacturer ID").any { line.contains(it, ignoreCase = true) }
 
     private val hardwareFieldPatterns = listOf(
         // Qualcomm boot records pair the mode-register vendor and device type,
@@ -607,7 +620,7 @@ object BugReportSectionExtractor {
     )
 
     private sealed interface HardwareRead {
-        data class Lines(val output: String, val bytesRead: Long) : HardwareRead
+        data class Lines(val output: String, val bytesRead: Long, val incomplete: Boolean = false) : HardwareRead
         data object Cancelled : HardwareRead
         data object EntryTooLarge : HardwareRead
         data object TotalTooLarge : HardwareRead

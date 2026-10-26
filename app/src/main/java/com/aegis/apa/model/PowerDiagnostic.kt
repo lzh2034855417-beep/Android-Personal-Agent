@@ -146,6 +146,13 @@ data class PowerFinding(
     val caveat: String
 )
 
+/** Hardware fields from this report only; never filled from current-device caches. */
+data class ReportHardwareEvidence(
+    val ramVendor: String?,
+    val storageVendor: String?,
+    val status: DiagnosticSourceStatus
+)
+
 data class PowerDiagnosticSnapshot(
     val sampledAtInstant: Instant,
     val collectionDurationMillis: Long,
@@ -156,5 +163,6 @@ data class PowerDiagnosticSnapshot(
     val evidenceCoverage: EvidenceCoverage = EvidenceCoverage(),
     val inputSource: DiagnosticInputSource? = null,
     val localVerdict: LocalPowerVerdict? = null,
-    val verificationMetadata: DiagnosticVerificationMetadata? = null
+    val verificationMetadata: DiagnosticVerificationMetadata? = null,
+    val reportHardware: ReportHardwareEvidence? = null
 )

@@ -12,14 +12,12 @@ object LocalPowerAnswerBuilder {
         val en = language == AppLanguage.EN
         fun text(zh: String, english: String) = if (en) english else zh
         val intent = PowerAnalysisPreflight.classify(question)
-        val deniesSwelling = listOf("没有鼓包", "没鼓包", "未鼓包", "没有出现鼓包", "not swollen", "isn't swollen", "not swelling", "no swelling").any {
-            question.contains(it, ignoreCase = true)
-        }
-        if (!deniesSwelling && listOf("鼓包", "swollen", "swelling").any { question.contains(it, ignoreCase = true) }) {
-            return text("你提到电池鼓包；若确有鼓包，应停止充电和使用，交给专业维修人员检查。APA 不能通过这份耗电报告确认鼓包。",
-                "If the battery is actually swollen: Stop charging and using the phone and have it professionally inspected. This drain report cannot confirm swelling.")
-        }
+        swellingWarning(question, language)?.let { return it }
         if (intent == PowerQuestionIntent.BATTERY_HEALTH) {
+            if (listOf("锁容", "capacity limit", "artificially limited", "capacity capped").any { question.contains(it, true) }) {
+                return text("这份报告不能确认电池是否锁容。单个容量值可能采用不同统计口径，不能当作设计容量、满充容量或健康度。需要可比的官方容量检测和循环记录；先查看官方电池检测结果，再决定是否需要售后核查。",
+                    "This report cannot confirm an artificial battery capacity limit. A single capacity value may use a different measurement basis; it is not proof of design capacity, full-charge capacity or health. Comparable capacity and cycle records are needed. Start with an official battery test before deciding on service.")
+            }
             return text("单凭耗电报告不能判断电池是否该换；还需要可信的容量或循环信息。可先做一次官方电池检测。",
                 "A drain report cannot establish whether the battery needs replacement; trustworthy capacity or cycle evidence is missing. An official battery test can clarify this.")
         }
@@ -111,6 +109,15 @@ object LocalPowerAnswerBuilder {
             "报告还列有待核查的后台风险，见详情；它们尚不是已确认的耗电原因。",
             "The report also contains background risks to check in details; these are not confirmed drain causes.")
         return parts.joinToString("\n")
+    }
+
+    fun swellingWarning(question: String, language: AppLanguage): String? {
+        val deniesSwelling = listOf("没有鼓包", "没鼓包", "未鼓包", "没有出现鼓包", "not swollen", "isn't swollen", "not swelling", "no swelling")
+            .any { question.contains(it, ignoreCase = true) }
+        if (deniesSwelling || listOf("鼓包", "swollen", "swelling").none { question.contains(it, ignoreCase = true) }) return null
+        return if (language == AppLanguage.EN)
+            "If the battery is actually swollen: Stop charging and using the phone and have it professionally inspected. This drain report cannot confirm swelling."
+        else "你提到电池鼓包；若确有鼓包，应停止充电和使用，交给专业维修人员检查。APA 不能通过这份耗电报告确认鼓包。"
     }
 
     fun projectionDetails(window: BatteryDrainWindowEvidence, language: AppLanguage): String {

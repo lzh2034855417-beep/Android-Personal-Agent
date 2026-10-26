@@ -74,6 +74,11 @@ class AcceptanceRunnerTests(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 acceptance.validate_capture(row, 'k60', 'r', 'a' * 64)
 
+    def test_domain_local_capture_is_valid_without_pretending_to_be_model_output(self):
+        row = self.capture()
+        row['answers'][0]['route'] = 'DOMAIN_LOCAL'
+        acceptance.validate_capture(row, 'k60', 'r', 'a' * 64)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -117,7 +117,6 @@ class BugReportSectionExtractorTest {
         for ((path, body) in listOf(
             "FS/sys/project_info/component_info/lcd" to "MANU: Samsung",
             "FS/sys/project_info/ddr_manufacture_info" to "256",
-            "FS/sys/project_info/ddr_manufacture_info" to "6\u0000",
             "FS/sys/class/sec/sec_hw_param/ddr_info" to "\"DDRV\":\"NA\"",
             "bootlog.txt" to "Manufacturer ID = 255, Device Type = 8",
             "bootlog.txt" to "B - 123 - Manufacturer ID = 256, Device Type = 8"
@@ -126,6 +125,17 @@ class BugReportSectionExtractorTest {
                 path to body).inputStream(), "bugreport.zip") as BugReportReadResult.Success
             assertTrue(result.sections.none { it.source == "hardware" })
         }
+    }
+
+    @Test
+    fun corruptRamAttachmentKeepsLossVisibleWithoutInventingVendor() {
+        val result = BugReportSectionExtractor.extract(zipOf("bugreport-device.txt" to reportText,
+            "FS/sys/project_info/ddr_manufacture_info" to "6\u0000").inputStream(), "bugreport.zip") as BugReportReadResult.Success
+        val hardware = result.sections.single { it.source == "hardware" }
+        assertEquals(DiagnosticSourceStatus.TRUNCATED, hardware.status)
+        assertTrue(hardware.truncated)
+        assertTrue(hardware.output.isEmpty())
+        assertEquals(null, parsedHardware(result)?.ramVendor)
     }
 
     @Test
