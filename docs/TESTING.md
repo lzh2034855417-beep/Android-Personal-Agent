@@ -451,3 +451,12 @@ After the approved branch was locally synchronized to `D:/AndroidPersonalAgent`,
 - 最终 testDebugUnitTest lintDebug lintRelease assembleDebug assembleDebugAndroidTest --offline --console=plain 成功：905 项 JVM，901 通过、4 跳过、0 failures/errors；4 跳过是 K60 私有原包 1 项、三 OEM 原包 3 项。Debug/Release Lint 各 0 错误、36 警告；开发及仪器 APK 编译成功，未执行仪器。
 - Python 46+6=52 项、Node 20 项通过；原报告运行器明确拒绝 missing report file: k60，没有本轮 48 条新捕获。未调用在线模型、未安装或公开发布。独立复核的小问题保留于实施账本：英文句间空格、存储厂商答复冗余。
 - 根目录开发候选 APA-v0.3.2-dev-debug.apk SHA256：ADD22C7C56201B070594757619ADC7F2C719ED1101247B80D3FE2EFD5CE77B5F；这是开发预览包，不是新正式发布。
+
+### 本地首用引导与回答余项（2026-10-29）
+
+- 基线 10f36c4。英文发热解释补句间空格；存储厂商问题只回答硬件身份，明确厂商＋空间／容量问题仍保留两项，包括同句“存储是哪家厂商的还剩多少”。新增 5 项 JVM 用例，原问题与复核边界均实际先失败后修复；有限规则不承诺任意语句覆盖。
+- 无 Key、未选报告时的现有 preflight 从仅要求配置云模型改为本地入口指引。文案匹配“选择报告 / Choose reports”和“Level 0”实际标签，强调速度先做续航观察；自由闲聊仍为可选云端能力，不修改附件默认状态、权限及发送路由。
+- AgentChatHeaderLayoutTest 新增三项无 Key 路由测试，通过真实 Send 操作及惰性回调断言空选择、基础快照、已附系统报告三条路径。只编译通过，未执行；不能当作真实采集／解释或普通用户完成流程的成绩。当前 mobile inventory 为无设备。
+- 最终 testDebugUnitTest lintDebug lintRelease assembleDebug assembleDebugAndroidTest --offline --console=plain 成功：910 项 JVM，906 通过、4 私有样本跳过、0 failures/errors。Debug/Release Lint 各 0 错误、36 警告；开发及仪器 APK 编译成功。
+- 本日配置三份私有原 ZIP 均不存在，未产生新原包捕获；保留旧验收日期。独立复核一项 Important 已补失败反例修复，无新 Minor。未安装、发布或请求云模型。Python/Node 本轮无改动，未重复执行。
+- 根目录开发候选 SHA256：38159FC82DB80FDEF16C51CEC129D910487E0EDCF8EF6822364469627C1301C5，源 APK 与副本一致。免 Key 人工／设备验收范围见 LOCAL_FIRST_ACCEPTANCE.md。

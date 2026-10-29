@@ -136,6 +136,48 @@ class AgentChatHeaderLayoutTest {
         rule.runOnIdle { assertEquals("Level 0", page.selectedLevel.value) }
     }
 
+    @Test fun noKeyFirstQuestionOffersTheExistingLocalEntryWithoutOpeningSettings() {
+        val page = AgentPageState().apply { draft.value = "Why is my phone hot?" }
+        var guidance = ""
+        showChat(AppLanguage.EN, 320, 1f, pageState = page,
+            onAnalyze = { _, _, _ -> error("No snapshot selected yet") },
+            onOnlineAnalyze = { _, _, _, _, _, _ -> error("No cloud key") },
+            onPreflightMessage = { _, _, message -> guidance = message },
+            onOpenSettings = { error("Settings must remain optional") })
+        rule.onNodeWithText("Send").performClick()
+        rule.runOnIdle {
+            assertTrue(guidance.contains("without a model"))
+            assertTrue(guidance.contains("Choose reports"))
+            assertEquals(null, page.selectedLevel.value)
+            assertEquals("", page.draft.value)
+        }
+    }
+
+    @Test fun noKeySelectedBasicSnapshotRoutesLocallyWithoutRoot() {
+        val page = AgentPageState().apply { selectedLevel.value = "Level 0"; draft.value = "Why is my phone hot?" }
+        var localQuestion = ""
+        showChat(AppLanguage.EN, 320, 1f, pageState = page,
+            onAnalyze = { question, _, diagnostic -> localQuestion = question; assertEquals(null, diagnostic) },
+            onOnlineAnalyze = { _, _, _, _, _, _ -> error("No cloud key") },
+            onPreflightMessage = { _, _, _ -> error("Basic snapshot must not require setup") })
+        rule.onNodeWithText("Send").performClick()
+        rule.runOnIdle { assertEquals("Why is my phone hot?", localQuestion) }
+    }
+
+    @Test fun noKeyImportedReportRoutesLocallyWithoutCapabilitySelection() {
+        val page = AgentPageState().apply { includePowerDiagnosticReport.value = true; draft.value = "RAM是什么厂商" }
+        val snapshot = com.aegis.apa.model.PowerDiagnosticSnapshot(java.time.Instant.EPOCH, 0L, emptyMap(), emptyList(),
+            com.aegis.apa.model.SystemPowerEvidence(), emptyList())
+        var localQuestion = ""
+        var attached = false
+        showChat(AppLanguage.ZH_CN, 320, 1f, pageState = page, diagnostic = snapshot,
+            onAnalyze = { question, _, report -> localQuestion = question; attached = !report.isNullOrBlank() },
+            onOnlineAnalyze = { _, _, _, _, _, _ -> error("No cloud key") },
+            onPreflightMessage = { _, _, _ -> error("Selected report must not require setup") })
+        rule.onNodeWithText("发送").performClick()
+        rule.runOnIdle { assertEquals("RAM是什么厂商", localQuestion); assertTrue(attached) }
+    }
+
     private fun assertAccessibleAction(label: String) {
         rule.onNodeWithText("APA Agent").assertIsDisplayed()
         rule.onNodeWithContentDescription(label).assertIsDisplayed()
@@ -154,6 +196,10 @@ class AgentChatHeaderLayoutTest {
         pageState: AgentPageState? = null,
         rootAuthorized: () -> Boolean = { false },
         rootPending: () -> Boolean = { false },
+        diagnostic: com.aegis.apa.model.PowerDiagnosticSnapshot? = null,
+        onAnalyze: (String, String, String?) -> Unit = { _, _, _ -> },
+        onOnlineAnalyze: (String, String?, Boolean, Boolean, String, String?) -> Unit = { _, _, _, _, _, _ -> },
+        onPreflightMessage: (String, String, String) -> Unit = { _, _, _ -> },
         onOpenSettings: () -> Unit = {}
     ) {
         InstrumentationRegistry.getInstrumentation().runOnMainSync { activity.setContent {
@@ -169,12 +215,12 @@ class AgentChatHeaderLayoutTest {
                     Box(Modifier.width(widthDp.dp).height(720.dp)) {
                         AgentChatScreen(
                             state = pageState ?: remember { AgentPageState() }, messages = emptyList(),
-                            onAnalyze = { _, _, _ -> }, isOnlineAnalyzing = false,
-                            onOnlineAnalyze = { _, _, _, _, _, _ -> },
-                            onPreflightMessage = { _, _, _ -> }, onLocalEvidenceMessage = { _, _, _ -> },
+                            onAnalyze = onAnalyze, isOnlineAnalyzing = false,
+                            onOnlineAnalyze = onOnlineAnalyze,
+                            onPreflightMessage = onPreflightMessage, onLocalEvidenceMessage = { _, _, _ -> },
                             onClearConversation = {}, onOpenSettings = onOpenSettings,
                             onOpenVerification = onOpenVerification, conversationStorageError = storageError,
-                            powerDiagnosticState = PowerDiagnosticUiState.Idle, powerDiagnostic = null,
+                            powerDiagnosticState = PowerDiagnosticUiState.Idle, powerDiagnostic = diagnostic,
                             batteryObservationStart = null, batteryObservationResult = null,
                             batteryObservationNotice = null, rootAvailable = false,
                             rootAdviceAuthorized = rootAuthorized(),

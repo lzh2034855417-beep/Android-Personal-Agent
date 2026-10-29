@@ -61,7 +61,7 @@ object DiagnosisEngine {
                     "This drain evidence cannot diagnose storage issues; device storage measurements are needed.")
                 DiagnosisTopic.HARDWARE->reportHardwareAnswer(snapshot,q.text,language)
                 DiagnosisTopic.HEAT->text("耗电量不能确认发热原因；需要温度传感器、充电状态和使用负载背景，单次读数不能判定故障。",
-                    "Battery consumption cannot establish a heat cause; temperature, charging and workload context are required. One reading cannot establish a fault.") + text(
+                    "Battery consumption cannot establish a heat cause; temperature, charging and workload context are required. One reading cannot establish a fault. ") + text(
                     "先在同一使用场景记录一次温度和是否充电，再比较相同条件下的变化；不要把电池温度当成芯片温度。",
                     "Start by recording temperature and charging state during the same activity, then compare under the same conditions. Battery temperature is not chip temperature.")
                 DiagnosisTopic.OTHER->LocalPowerAnswerBuilder.build(snapshot,question,language)

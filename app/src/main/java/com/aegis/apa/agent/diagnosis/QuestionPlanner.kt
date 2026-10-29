@@ -59,8 +59,12 @@ object QuestionPlanner {
         if (!totalRank && !bgRank && (signals.asksAttribution || PowerAnalysisPreflight.classify(q)==PowerQuestionIntent.ATTRIBUTION)) topics += DiagnosisTopic.BACKGROUND_RISK
         if (has("发热","烫","温度","overheat","hot","temperature")) topics += DiagnosisTopic.HEAT
         if (has("内存占","内存为什么","内存不够","ram usage","memory usage","memory full")) topics += DiagnosisTopic.MEMORY
-        if (has("存储","空间不够","storage","disk space")) topics += DiagnosisTopic.STORAGE
-        if (has("厂家","厂商","内存抽奖","芯片","ram vendor","manufacturer","hardware","chipset")) topics += DiagnosisTopic.HARDWARE
+        val hardware=has("厂家","厂商","内存抽奖","芯片","ram vendor","manufacturer","hardware","chipset")
+        // Vendor identity alone is not a space question; quantities in the same clause still are.
+        val storageUsage=has("空间","占用","剩余","还剩","剩下","容量","多大","大小","可用","不足","不够","满了",
+            "space","room","capacity","how much","usage","available","remaining","free","full")
+        if (has("存储","空间不够","storage","disk space") && (!hardware || storageUsage)) topics += DiagnosisTopic.STORAGE
+        if (hardware) topics += DiagnosisTopic.HARDWARE
         if (has("要不要处理","需要处理","要不要关","关闭微信","关掉微信","要不要限制","should i stop","should i close","should i restrict","need to stop","need to fix")) topics += DiagnosisTopic.ACTION
         if (topics.isEmpty()) topics += DiagnosisTopic.OTHER
         return topics.toList()

@@ -160,8 +160,7 @@ fun AgentChatScreen(
                     includeUsageReport && effectiveSelectedLevel == "Level 0", attachedReportLabel, diagnostic)
             effectiveSelectedLevel == null && !includePowerDiagnosticReport ->
                 onPreflightMessage(message, attachedReportLabel,
-                    if (appLanguage == AppLanguage.EN) "Configure a cloud model in Settings to chat without reports."
-                    else "未附带报告的自由聊天需要先在设置中配置云端模型。")
+                    AgentAttachmentPolicy.localStartMessage(appLanguage))
             else -> onAnalyze(message, attachedReportLabel, diagnostic)
         }
     }

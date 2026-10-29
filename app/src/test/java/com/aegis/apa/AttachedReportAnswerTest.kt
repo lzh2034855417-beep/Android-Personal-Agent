@@ -52,6 +52,41 @@ class AttachedReportAnswerTest {
         assertFalse(zh.contains("Top 5")); assertFalse(en.contains("Top 5"))
     }
 
+    @Test fun englishHeatInstructionsKeepASentenceBoundary() {
+        val response = answer(sample(), "Why is my phone hot?", AppLanguage.EN)
+        assertTrue(response.contains("fault. Start by recording"))
+    }
+
+    @Test fun storageVendorQuestionsDoNotInventAnUnaskedSpaceQuestion() {
+        val snapshot = sample(RawDiagnosticSection("hardware", DiagnosticSourceStatus.AVAILABLE,
+            "UFS INQUIRY ID = MICRON"))
+        for ((question, language) in listOf("存储是什么厂商" to AppLanguage.ZH_CN,
+            "What is the storage manufacturer?" to AppLanguage.EN,
+            "Which storage manufacturer is used?" to AppLanguage.EN)) {
+            val request = DiagnosisEngine.prepare(snapshot, question, language)
+            assertEquals(listOf(com.aegis.apa.agent.diagnosis.DiagnosisTopic.HARDWARE), request.plan.questions.map { it.topic })
+            assertTrue(AttachedReportAnswerBuilder.build(snapshot, request).contains("Micron"))
+        }
+    }
+
+    @Test fun explicitStorageSpaceAndVendorQuestionsRetainBothTopics() {
+        for (question in listOf("存储是什么厂商，存储空间够用吗", "What is the storage manufacturer, and is storage space low?")) {
+            val request = DiagnosisEngine.prepare(sample(), question, AppLanguage.EN)
+            assertEquals(setOf(com.aegis.apa.agent.diagnosis.DiagnosisTopic.HARDWARE,
+                com.aegis.apa.agent.diagnosis.DiagnosisTopic.STORAGE), request.plan.questions.map { it.topic }.toSet())
+            assertEquals(2, request.plan.questions.size)
+        }
+    }
+
+    @Test fun sameClauseStorageVendorAndQuantityQuestionsRetainBothTopics() {
+        for (question in listOf("存储是哪家厂商的还剩多少", "存储厂商是什么容量多大",
+            "How much room does storage from which manufacturer have?")) {
+            val request = DiagnosisEngine.prepare(sample(), question, AppLanguage.EN)
+            assertEquals(question, setOf(com.aegis.apa.agent.diagnosis.DiagnosisTopic.HARDWARE,
+                com.aegis.apa.agent.diagnosis.DiagnosisTopic.STORAGE), request.plan.questions.map { it.topic }.toSet())
+        }
+    }
+
     @Test fun capacityLimitsAreNotInferredFromSingleCapacityValues() {
         for ((question, language) in listOf("电池是不是锁容了" to AppLanguage.ZH_CN,
             "Is my battery capacity artificially limited?" to AppLanguage.EN)) {
