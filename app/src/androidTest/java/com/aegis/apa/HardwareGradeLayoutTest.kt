@@ -100,6 +100,12 @@ class HardwareSupplyLayoutTest {
         }
     }
 
+    @Test fun hardwarePageShowsTheSharedParsingStageWhileImportIsBusy() {
+        val status = com.aegis.apa.localization.BugReportImportFeedback.parsing(com.aegis.apa.localization.AppLanguage.ZH_CN)
+        showDeviceScreen(hardware = null, isHardwareReportBusy = true, hardwareNotice = status)
+        rule.onNodeWithText(status).performScrollTo().assertIsDisplayed()
+    }
+
     @Test fun sharedBugReportHelpIncludesHardwareScopeAndGenerationPaths() {
         rule.setContent {
             AndroidPersonalAgentTheme {
@@ -195,6 +201,7 @@ class HardwareSupplyLayoutTest {
         onImportHardwareReport: () -> Unit = {},
         onCopyHardwareFeedback: (String) -> Unit = {},
         isHardwareReportBusy: Boolean = false,
+        hardwareNotice: String? = null,
         withSchedulingProfile: Boolean = true,
         onReadHardware: () -> Unit = {},
         onReadScheduling: () -> Unit = {}
@@ -241,6 +248,7 @@ class HardwareSupplyLayoutTest {
                         onReadHardware = onReadHardware,
                         onImportHardwareReport = onImportHardwareReport,
                         isHardwareReportBusy = isHardwareReportBusy,
+                        hardwareNotice = hardwareNotice,
                         onCopyHardwareFeedback = onCopyHardwareFeedback,
                         onOpenUsageAccessSettings = {},
                         onRefresh = {}

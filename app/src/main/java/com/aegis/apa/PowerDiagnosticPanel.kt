@@ -117,6 +117,11 @@ fun PowerDiagnosticPanel(
                 is PowerDiagnosticUiState.Error -> Text(if (english) "Read failed: ${state.message}" else "读取失败：${state.message}")
                 PowerDiagnosticUiState.Interrupted -> Text(if (english) "The previous read was interrupted. Retry manually." else "上次读取已中断，请手动重试。")
             }
+            if (state == PowerDiagnosticUiState.Ready && snapshot != null) {
+                com.aegis.apa.localization.BugReportImportFeedback.completed(snapshot, language).takeIf { it.isNotBlank() }?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall)
+                }
+            }
             val busy = state is PowerDiagnosticUiState.Collecting || state == PowerDiagnosticUiState.Importing
             TextButton(onClick = onOpenVerification, modifier = Modifier.fillMaxWidth()) {
                 Text(if (english) "Local verification records" else "本地验证记录")

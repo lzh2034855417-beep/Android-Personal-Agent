@@ -2,9 +2,14 @@ package com.aegis.apa.localization
 
 import com.aegis.apa.tool.BugReportRejectReason
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RuntimeUiCopyTest {
+    @Test fun missingSectionsOfferTheCorrectFileInsteadOfOnlySayingEmpty() {
+        assertTrue(RuntimeUiCopy.bugReportReject(BugReportRejectReason.EMPTY, AppLanguage.EN).contains("complete ZIP"))
+        assertTrue(RuntimeUiCopy.bugReportReject(BugReportRejectReason.EMPTY, AppLanguage.ZH_CN).contains("正文"))
+    }
     @Test
     fun englishOperationalFailuresStayEnglish() {
         val expected = mapOf(
@@ -35,7 +40,7 @@ class RuntimeUiCopyTest {
         }
 
         assertEquals(BugReportRejectReason.entries.size, messages.values.distinct().size)
-        assertEquals("No recognizable system power section was found in the report.", messages[BugReportRejectReason.EMPTY])
+        assertEquals("No recognizable system power section was found in the report. Select the complete ZIP or actual report text, rather than a generation log.", messages[BugReportRejectReason.EMPTY])
         assertEquals("Only Android Bug Report ZIP or text files are supported.", messages[BugReportRejectReason.UNSUPPORTED_FORMAT])
         assertEquals("The archive is damaged or could not be read safely. Generate a new report.", messages[BugReportRejectReason.CORRUPT_ARCHIVE])
     }

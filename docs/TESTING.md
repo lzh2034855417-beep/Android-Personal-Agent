@@ -460,3 +460,12 @@ After the approved branch was locally synchronized to `D:/AndroidPersonalAgent`,
 - 最终 testDebugUnitTest lintDebug lintRelease assembleDebug assembleDebugAndroidTest --offline --console=plain 成功：910 项 JVM，906 通过、4 私有样本跳过、0 failures/errors。Debug/Release Lint 各 0 错误、36 警告；开发及仪器 APK 编译成功。
 - 本日配置三份私有原 ZIP 均不存在，未产生新原包捕获；保留旧验收日期。独立复核一项 Important 已补失败反例修复，无新 Minor。未安装、发布或请求云模型。Python/Node 本轮无改动，未重复执行。
 - 根目录开发候选 SHA256：38159FC82DB80FDEF16C51CEC129D910487E0EDCF8EF6822364469627C1301C5，源 APK 与副本一致。免 Key 人工／设备验收范围见 LOCAL_FIRST_ACCEPTANCE.md。
+
+### B02 导入阶段与缺字段反馈（2026-10-29）
+
+- 基线 5c4e635。有限 AOSP 生成日志签名新增 GENERATION_LOG，纯文本／ZIP 无正文时提示选完整 ZIP 或实际正文，普通 EMPTY 也给恢复步骤。正文优先，不按 TXT 扩展名拒绝；读取限额、取消和安全路径不变。签名来源与范围见 REPORT_IMPORT_ACCEPTANCE.md。
+- 新增 11 项 JVM：4 项日志／正文／污染／界限守卫、6 项进度及完成覆盖反馈、1 项 EMPTY 恢复文案。日志拒绝、6 项反馈、恢复文案实际先失败后修复；文案测试一次漏 import 编译失败单独纠正，不当行为 RED。
+- 设备页共享实际读取 MiB 和解析阶段；Agent 展开的“选择报告”面板 Ready 区分缺耗电统计、缺 RAM／存储厂商、硬件来源失败和截断。厂商未知不当作导入失败，不宣称窗口测速或完整归因。ROOT 采集不显示“系统报告已导入”。
+- 补 4 项组件 UI 用例，均仅编译；独立复核无新增阻断。后续可补同层多 ZIP 候选顺序及日志后安全事件组合；当前真实文件选择、可见时长、取消恢复与 OEM 私人样本仍待验。
+- 最终 testDebugUnitTest lintDebug lintRelease assembleDebug assembleDebugAndroidTest --offline --console=plain 成功：921 项 JVM，917 通过、4 私有原包跳过、0 failures/errors。两种 Lint 各 0 错误、36 警告；开发／仪器 APK 编译成功，未执行仪器。Python/Node 未改且未重复跑。
+- 根目录开发候选 SHA256：95E90E732AB4DFEEBDCB727E3AA7FCFDC955B8B479CBB5B1EDEC489F22DBCFA5，源 APK 与副本一致。原包仍缺失，未生成新私有三包成绩；未安装、发布或请求模型。

@@ -444,7 +444,7 @@ class MainActivity : ComponentActivity() {
                     ) {
                         session.agent.includePowerDiagnosticReport.value = false
                         powerDiagnosticState = PowerDiagnosticUiState.Importing
-                        session.reportImportStatus.value = null
+                        session.reportImportStatus.value = com.aegis.apa.localization.BugReportImportFeedback.reading(0, appLanguage)
                         hardwareSupplyNotice = null
                         pendingHardwareReport = null
                         var importJob: Job? = null
@@ -463,9 +463,7 @@ class MainActivity : ComponentActivity() {
                                             lastProgressNanos = now
                                             scope.launch(Dispatchers.Main) {
                                                 if (!readingComplete && job?.isActive != false && powerDiagnosticState == PowerDiagnosticUiState.Importing) {
-                                                    session.reportImportStatus.value = if (appLanguage == AppLanguage.EN)
-                                                        "Reading file… ${bytes / (1024 * 1024)} MiB read"
-                                                    else "正在读取文件… 已读取 ${bytes / (1024 * 1024)} MiB"
+                                                    session.reportImportStatus.value = com.aegis.apa.localization.BugReportImportFeedback.reading(bytes, appLanguage)
                                                 }
                                             }
                                         }
@@ -476,7 +474,7 @@ class MainActivity : ComponentActivity() {
                                 readingComplete = true
                                 when (imported) {
                                     is BugReportReadResult.Success -> {
-                                        session.reportImportStatus.value = if (appLanguage == AppLanguage.EN) "Parsing diagnostic data…" else "正在解析诊断数据…"
+                                        session.reportImportStatus.value = com.aegis.apa.localization.BugReportImportFeedback.parsing(appLanguage)
                                         val importedHardware = imported.sections
                                             .firstOrNull { it.source == "hardware" }
                                             ?.let { section ->
@@ -987,7 +985,9 @@ class MainActivity : ComponentActivity() {
                                 onReadDeviceProfile = onReadDeviceProfile,
                                 onReadHardware = { hardwareRefreshRevision += 1 },
                                 isHardwareReading = hardwareSupplyReading,
-                                hardwareNotice = hardwareSupplyNotice,
+                                hardwareNotice = if (powerDiagnosticState == PowerDiagnosticUiState.Importing)
+                                    session.reportImportStatus.value ?: com.aegis.apa.localization.BugReportImportFeedback.reading(0, appLanguage)
+                                else hardwareSupplyNotice,
                                 onImportHardwareReport = {
                                     bugReportPicker.launch(
                                         arrayOf("application/zip", "text/plain", "application/octet-stream")

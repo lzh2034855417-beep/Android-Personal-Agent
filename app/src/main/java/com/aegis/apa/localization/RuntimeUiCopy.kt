@@ -24,7 +24,8 @@ object RuntimeUiCopy {
 
     fun bugReportReject(reason: BugReportRejectReason, language: AppLanguage): String =
         if (language == AppLanguage.EN) when (reason) {
-            BugReportRejectReason.EMPTY -> "No recognizable system power section was found in the report."
+            BugReportRejectReason.EMPTY -> "No recognizable system power section was found in the report. Select the complete ZIP or actual report text, rather than a generation log."
+            BugReportRejectReason.GENERATION_LOG -> "This looks like a report-generation log, not the diagnostic report. Select the complete ZIP shared by the system, or the actual report text. Renaming this file will not add the missing data."
             BugReportRejectReason.UNSUPPORTED_FORMAT -> "Only Android Bug Report ZIP or text files are supported."
             BugReportRejectReason.CORRUPT_ARCHIVE -> "The archive is damaged or could not be read safely. Generate a new report."
             BugReportRejectReason.UNSAFE_ENTRY_NAME -> "The report archive contains an unsafe path and was not read."
@@ -33,7 +34,8 @@ object RuntimeUiCopy {
             BugReportRejectReason.ENTRY_TOO_LARGE -> "A file in the report is too large, so reading was stopped."
             BugReportRejectReason.TOTAL_TOO_LARGE -> "The extracted report is too large, so reading was stopped."
         } else when (reason) {
-            BugReportRejectReason.EMPTY -> "报告里没有找到可识别的系统耗电段落。"
+            BugReportRejectReason.EMPTY -> "报告里没有找到可识别的系统耗电段落。请选完整 ZIP 或真正的报告正文，而非报告生成日志。"
+            BugReportRejectReason.GENERATION_LOG -> "这个文件看起来是报告生成日志，不是诊断报告正文。请选系统分享的完整 ZIP 或其中真正的报告正文；改扩展名不会补回缺失数据。"
             BugReportRejectReason.UNSUPPORTED_FORMAT -> "只支持系统生成的 Bug Report ZIP 或文本文件。"
             BugReportRejectReason.CORRUPT_ARCHIVE -> "压缩包已损坏或无法安全读取，请重新生成报告。"
             BugReportRejectReason.UNSAFE_ENTRY_NAME -> "报告压缩包包含不安全路径，已拒绝读取。"

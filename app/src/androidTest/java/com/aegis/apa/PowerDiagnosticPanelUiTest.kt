@@ -24,6 +24,27 @@ import org.junit.Test
 class PowerDiagnosticPanelUiTest {
     @get:Rule val rule = createComposeRule()
 
+    @Test fun importedReportWithoutStatsDoesNotHideBehindACompleteReadingLabel() {
+        val snapshot = PowerDiagnosticSnapshot(Instant.EPOCH, 0, emptyMap(), emptyList(), SystemPowerEvidence(), emptyList(),
+            inputSource = DiagnosticInputSource.BUGREPORT)
+        showPanel(AppLanguage.EN, snapshotOverride = snapshot) {}
+        rule.onNodeWithText("no usable power statistics", substring = true).performScrollTo().assertExists()
+    }
+
+    @Test fun generationLogFailuresGiveTheCorrectNextFile() {
+        val message = com.aegis.apa.localization.RuntimeUiCopy.bugReportReject(
+            com.aegis.apa.tool.BugReportRejectReason.GENERATION_LOG, AppLanguage.EN)
+        showPanel(AppLanguage.EN, state = PowerDiagnosticUiState.Error(message)) {}
+        rule.onNodeWithText("report-generation log", substring = true).performScrollTo().assertExists()
+        rule.onNodeWithText("complete ZIP", substring = true).assertExists()
+    }
+
+    @Test fun importingShowsTheProvidedParsingStage() {
+        val status = com.aegis.apa.localization.BugReportImportFeedback.parsing(AppLanguage.EN)
+        showPanel(AppLanguage.EN, state = PowerDiagnosticUiState.Importing, reportImportStatus = status) {}
+        rule.onNodeWithText(status).performScrollTo().assertExists()
+    }
+
     @Test fun localVerificationEntryDoesNotRequireRootOrKey() {
         var opened = false
         showPanel(AppLanguage.EN, onOpenVerification = { opened = true }) {}
@@ -63,7 +84,10 @@ class PowerDiagnosticPanelUiTest {
         rule.onNodeWithText("Drain is a system estimate.").assertExists()
     }
 
-    private fun showPanel(language: AppLanguage, onOpenVerification: () -> Unit = {}, onCopy: (String) -> Unit) {
+    private fun showPanel(language: AppLanguage, onOpenVerification: () -> Unit = {},
+        snapshotOverride: PowerDiagnosticSnapshot? = null, state: PowerDiagnosticUiState = PowerDiagnosticUiState.Ready,
+        reportImportStatus: String? = null,
+        onCopy: (String) -> Unit) {
         val candidate = RankedPowerCandidate(
             uid = 10123, packageNames = listOf("com.example.one", "com.example.two"),
             facts = listOf("原始设备证据不可替换"), confidence = DiagnosticConfidence.LOW,
@@ -82,12 +106,12 @@ class PowerDiagnosticPanelUiTest {
                 AndroidPersonalAgentTheme {
                     Column(Modifier.verticalScroll(rememberScrollState())) {
                         PowerDiagnosticPanel(
-                            state = PowerDiagnosticUiState.Ready, snapshot = snapshot,
+                            state = state, snapshot = snapshotOverride ?: snapshot,
                             observationStart = null, observationResult = null, observationNotice = null,
                             selected = false, rootAvailable = false, onCollect = {}, onImportBugReport = {},
                             onStartObservation = {}, onFinishObservation = {}, onClearObservation = {},
                             onToggleSelected = {}, onRemove = {}, onCopyPackage = onCopy,
-                            onOpenVerification = onOpenVerification
+                            onOpenVerification = onOpenVerification, reportImportStatus = reportImportStatus
                         )
                     }
                 }

@@ -40,6 +40,7 @@ sealed interface BugReportReadResult {
 
 enum class BugReportRejectReason {
     EMPTY,
+    GENERATION_LOG,
     UNSUPPORTED_FORMAT,
     CORRUPT_ARCHIVE,
     UNSAFE_ENTRY_NAME,
@@ -146,7 +147,8 @@ object BugReportSectionExtractor {
             CandidateRead.Unsupported -> BugReportReadResult.Rejected(
                 BugReportRejectReason.UNSUPPORTED_FORMAT, "text=nul_limit"
             )
-            is CandidateRead.Empty -> BugReportReadResult.Rejected(BugReportRejectReason.EMPTY)
+            is CandidateRead.Empty -> BugReportReadResult.Rejected(
+                if (read.generationLog) BugReportRejectReason.GENERATION_LOG else BugReportRejectReason.EMPTY)
             is CandidateRead.Sections -> BugReportReadResult.Success(read.value, read.verificationHeaderFields)
         }
     }
@@ -162,6 +164,7 @@ object BugReportSectionExtractor {
         var hardwareBytes = 0L
         var skippedBytes = 0L
         var sawNestedArchive = false
+        var sawGenerationLog = false
         var reportSections: List<RawDiagnosticSection>? = null
         var verificationHeaderFields: Map<String, String> = emptyMap()
         // Multiple bootlogs can contribute different fields within one archive.
@@ -315,6 +318,7 @@ object BugReportSectionExtractor {
                             )
                         }
                         is CandidateRead.Empty -> {
+                            sawGenerationLog = sawGenerationLog || read.generationLog
                             reportBytes += read.bytesRead
                             zip.closeEntry()
                         }
@@ -331,7 +335,8 @@ object BugReportSectionExtractor {
                 }
             }
             completedReport() ?: BugReportReadResult.Rejected(
-                    if (sawNestedArchive) BugReportRejectReason.NESTED_ARCHIVE else BugReportRejectReason.EMPTY
+                    if (sawGenerationLog) BugReportRejectReason.GENERATION_LOG
+                    else if (sawNestedArchive) BugReportRejectReason.NESTED_ARCHIVE else BugReportRejectReason.EMPTY
                 )
         } catch (_: CancelledReadException) {
             BugReportReadResult.Cancelled
@@ -366,10 +371,15 @@ object BugReportSectionExtractor {
         var inSystemProperties = false
         val verificationHeaders = VerificationHeaderAccumulator()
         val hardwareFields = linkedMapOf<String, String>()
+        var generationLog = false
 
         fun consumeLine() {
             val value = line.toString().removeSuffix("\r")
             val trimmed = value.trim()
+            // AOSP FinishZipFile emits this log line while adding the real report text to a ZIP.
+            // Diagnostic sections take precedence; this hint is only returned for an empty candidate.
+            if (!lineTruncated && !lineHadNul && value.contains("Adding main entry (", true) &&
+                value.contains("to .zip bugreport", true)) generationLog = true
             if ((lineTruncated || lineHadNul) && looksLikeHardwareLine(value)) truncated += "hardware"
             if (!lineTruncated && !lineHadNul &&
                 (value.contains("DDR", ignoreCase = true) || value.contains("UFS", ignoreCase = true) ||
@@ -477,7 +487,7 @@ object BugReportSectionExtractor {
                 nulCharCount * NUL_DENSITY_DENOMINATOR > decodedCharCount
             ) return CandidateRead.Unsupported
             if (bounded.bytesRead == 0L || outputs.isEmpty()) {
-                CandidateRead.Empty(bounded.bytesRead)
+                CandidateRead.Empty(bounded.bytesRead, generationLog)
             } else {
                 if (hardwareFields.isNotEmpty() || "hardware" in truncated) {
                     outputs["hardware"] = StringBuilder(hardwareFields.entries.joinToString("\n") {
@@ -715,7 +725,7 @@ object BugReportSectionExtractor {
             val bytesRead: Long,
             val verificationHeaderFields: Map<String, String>
         ) : CandidateRead
-        data class Empty(val bytesRead: Long) : CandidateRead
+        data class Empty(val bytesRead: Long, val generationLog: Boolean = false) : CandidateRead
         data object Cancelled : CandidateRead
         data object Unsupported : CandidateRead
         data object EntryTooLarge : CandidateRead
