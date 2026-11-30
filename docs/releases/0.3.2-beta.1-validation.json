@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "validationDate": "2026-11-30",
+  "status": "LOCAL_BUILD_VERIFIED_DEVICE_PENDING",
+  "sourceCommit": "c55bfcfb61a20120646bb804b342d032f3f0264a",
+  "versionName": "0.3.2-beta.1",
+  "versionCode": 8,
+  "junit": {
+    "tests": 921,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 4
+  },
+  "privateSampleSkips": [
+    {
+      "suite": "com.aegis.apa.RealK60OutputAcceptanceTest",
+      "count": 1
+    },
+    {
+      "suite": "com.aegis.apa.RealOemReportAcceptanceTest",
+      "count": 3
+    }
+  ],
+  "lint": {
+    "debug": {
+      "errors": 0,
+      "warnings": 38
+    },
+    "release": {
+      "errors": 0,
+      "warnings": 38
+    }
+  },
+  "pythonTests": 52,
+  "nodeTests": 20,
+  "deviceVerified": false,
+  "realModelVerified": false,
+  "published": false,
+  "upgradeIdentityMatches": true,
+  "upgradeDataRetentionVerified": false,
+  "baseline": {
+    "file": "APA-v0.3.1-release.apk",
+    "packageId": "com.aegis.apa",
+    "versionCode": 6,
+    "versionName": "0.3.1",
+    "sha256": "B5EDF109CE25ECDA239F35BF7A16662584DA1E62D86C7FF637D2E13B0528808A",
+    "signingCertificateSha256": [
+      "d1337122b50d6bccb31f6d70f5e8c96a3f0e92106ccb899cf7168776a9cb0feb"
+    ],
+    "sizeBytes": 11828638
+  },
+  "release": {
+    "file": "APA-v0.3.2-beta.1-release.apk",
+    "packageId": "com.aegis.apa",
+    "versionCode": 8,
+    "versionName": "0.3.2-beta.1",
+    "sha256": "28EA16D3CF0AC242D64B1C8E52F484559D61358073DDED6896377648048E9AA8",
+    "signingCertificateSha256": [
+      "d1337122b50d6bccb31f6d70f5e8c96a3f0e92106ccb899cf7168776a9cb0feb"
+    ],
+    "sizeBytes": 11894529
+  },
+  "preview": {
+    "file": "APA-v0.3.2-beta.1-debug.apk",
+    "packageId": "com.aegis.apa.preview",
+    "versionCode": 8,
+    "versionName": "0.3.2-beta.1-preview",
+    "sha256": "823F31CFF29160C33603665CF16F3703D62D4CECBBC4CC37E7A2EE005C928BCA",
+    "signingCertificateSha256": [
+      "7bac3993f871368308468f522a89c1adc57ece284952ea30108c478490ae95b5"
+    ],
+    "sizeBytes": 16658966
+  }
+}

@@ -469,3 +469,12 @@ After the approved branch was locally synchronized to `D:/AndroidPersonalAgent`,
 - 补 4 项组件 UI 用例，均仅编译；独立复核无新增阻断。后续可补同层多 ZIP 候选顺序及日志后安全事件组合；当前真实文件选择、可见时长、取消恢复与 OEM 私人样本仍待验。
 - 最终 testDebugUnitTest lintDebug lintRelease assembleDebug assembleDebugAndroidTest --offline --console=plain 成功：921 项 JVM，917 通过、4 私有原包跳过、0 failures/errors。两种 Lint 各 0 错误、36 警告；开发／仪器 APK 编译成功，未执行仪器。Python/Node 未改且未重复跑。
 - 根目录开发候选 SHA256：95E90E732AB4DFEEBDCB727E3AA7FCFDC955B8B479CBB5B1EDEC489F22DBCFA5，源 APK 与副本一致。原包仍缺失，未生成新私有三包成绩；未安装、发布或请求模型。
+### 0.3.2-beta.1 候选冻结与成品验证（2026-11-30）
+
+- 从 01b449b 收敛已实现开发线为 0.3.2-beta.1 / versionCode 8；候选源码提交 c55bfcfb61a20120646bb804b342d032f3f0264a。除版本配置外未增加运行功能；无系统报告口述仍未接入，不把 B03、M1、原包或实机门槛写成已完成。
+- README 中英文当前状态及构建路径、CHANGELOG 和范围文档已校正，修复历史字面量换行；本地文档链接验证通过。独立复核的旧 APK 路径和完成摘要所在页面两项已修正；没有公开发布、标签或推送。
+- 构建环境缺少 Foojay、AAPT2、Kotlin／Lint 等缓存，离线尝试在依赖解析阶段失败；补固定公开依赖，不改版本。一次解析无进展的 beta 客户端经 PID／命令行确认后单独停止，未停止其他 Gradle 作业。最终完整任务 testDebugUnitTest lintDebug lintRelease assembleDebug assembleDebugAndroidTest assembleRelease --rerun --no-daemon --no-configuration-cache --info --console=plain，指定原有本地签名属性并设置 20 秒连接／读取超时，BUILD SUCCESSFUL。网络仅用于构建依赖，不是模型评测。
+- JVM 921 总项，917 通过、4 私人原包用例跳过、0 failures/errors；校验全部 JUnit 时间晚于候选源码提交，拒绝沿用旧报告。Python 46+6=52、Node20 本次实际通过。两种 Lint 各 0 错误、38 警告，包含版本可用性提示；Debug／AndroidTest／签名 Release APK 成功构建，未执行仪器。
+- 实际 APK 元数据：Release=com.aegis.apa / 0.3.2-beta.1 / 8；Debug=com.aegis.apa.preview / 0.3.2-beta.1-preview / 8。apksigner 验证通过，Release 证书 SHA256 与 0.3.1 一致（d1337122b50d6bccb31f6d70f5e8c96a3f0e92106ccb899cf7168776a9cb0feb）；基线为 Code6，满足覆盖安装身份条件，但升级与数据保留未实机验证。
+- Release SHA256：28EA16D3CF0AC242D64B1C8E52F484559D61358073DDED6896377648048E9AA8；Debug SHA256：823F31CFF29160C33603665CF16F3703D62D4CECBBC4CC37E7A2EE005C928BCA。工作区根目录及独立归档副本均核对一致，旧 0.3.1 APK 未覆盖。
+- 当前无本地手机／模拟器，三份私人 ZIP 配置路径均不存在；真实模型、真机升级、界面和重新导入后答案仍待验。详情及机器可读清单见 releases/0.3.2-beta.1.md 与 releases/0.3.2-beta.1-validation.json。验证文档提交不改变 APK 对应源码。
