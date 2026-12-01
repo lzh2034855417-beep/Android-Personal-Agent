@@ -85,11 +85,10 @@ object UserDeclarationPolicy {
     }
     fun revision(values:List<UserDeclaration>):String=MessageDigest.getInstance("SHA-256").digest(values.joinToString("|") { it.id }.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
     fun statementOnly(request:DiagnosisRequest)=request.plan.questions.all { it.topic in setOf(DiagnosisTopic.OTHER,DiagnosisTopic.CLARIFICATION) }
-    fun apply(request:DiagnosisRequest,values:List<UserDeclaration>,changed:Boolean):DiagnosisRequest {
-        if(values.isEmpty()) return request
-        val en=request.language==AppLanguage.EN
+    fun describe(values:List<UserDeclaration>,language:AppLanguage):String {
+        val en=language==AppLanguage.EN
         fun text(zh:String,english:String)=if(en) english else zh
-        val notes=values.joinToString("\n") { d->
+        return values.joinToString("\n") { d->
             val scope=when(d.scope) { DeclarationScope.NOW->text("当前","current state");DeclarationScope.OBSERVATION->text("观察期间","observation window");DeclarationScope.REPORT->text("报告期间","report period");DeclarationScope.UNKNOWN->text("范围未知","unknown scope") }
             if(d.kind==DeclarationKind.CHARGING) {
                 val value=when(d.value) { DeclarationValue.YES->text("充过电／在充电","charging reported");DeclarationValue.NO->text("没有充电","no charging reported");else->text("是否充电未知","charging unknown") }
@@ -106,6 +105,12 @@ object UserDeclarationPolicy {
                     "User-declared scene: $scope, $value; this is not a measured scenario, does not enable a benchmark comparison, and does not convert cumulative statistics into continuous-use runtime.")
             }
         }
+    }
+    fun apply(request:DiagnosisRequest,values:List<UserDeclaration>,changed:Boolean):DiagnosisRequest {
+        if(values.isEmpty()) return request
+        val en=request.language==AppLanguage.EN
+        fun text(zh:String,english:String)=if(en) english else zh
+        val notes=describe(values,request.language)
         val only=changed && statementOnly(request)
         val currentScene=values.any { it.kind==DeclarationKind.SCENE && it.scope==DeclarationScope.NOW && it.value in setOf(DeclarationValue.GAME,DeclarationValue.VIDEO) }
         val explicitProjection=Regex("满电|折算|full.charge|full battery|projection|project",RegexOption.IGNORE_CASE).containsMatchIn(request.plan.originalQuestion)

@@ -309,6 +309,18 @@ class MainSessionViewModel(
         saveObservationResult(null)
     }
 
+    fun handleLocalDeclaration(question: String, attachedReportLabel: String): Boolean {
+        if(analyzing.value || conversationLoading.value || powerDiagnostic.value!=null && agent.includePowerDiagnosticReport.value) return false
+        val pending=diagnosisConversation.prepareLocal(question,appLanguage,powerDiagnostic.value,
+            batteryObservationResult.value,batteryObservationStart.value) ?: return false
+        messages.value=messages.value+AgentConversationMessage(MessageRole.USER,question,attachedReportLabel=attachedReportLabel)
+        val generation=beginAnalysis()
+        appendAnalysisMessage(generation,AgentConversationMessage(MessageRole.ASSISTANT,pending.content,
+            source="LOCAL · USER DECLARATION"),localDeclaration=pending)
+        finishAnalysis(generation)
+        return true
+    }
+
     fun beginAnalysis(online: Boolean = false): Long {
         onlineAnalysis = online
         analyzing.value = true
@@ -316,32 +328,43 @@ class MainSessionViewModel(
     }
 
     fun appendAnalysisMessage(generation: Long, message: AgentConversationMessage,
-        diagnostic: com.aegis.apa.agent.diagnosis.DiagnosisConversationContext.Pending? = null) {
+        diagnostic: com.aegis.apa.agent.diagnosis.DiagnosisConversationContext.Pending? = null,
+        localDeclaration: com.aegis.apa.agent.diagnosis.DiagnosisConversationContext.LocalPending? = null) {
         if (generation == analysisGeneration) {
             if(diagnostic!=null) {
                 val current=powerDiagnostic.value ?: return
                 if(!diagnosisConversation.commit(diagnostic,current)) return
-                val userCharged=diagnostic.updates.any { it.kind==com.aegis.apa.agent.diagnosis.DeclarationKind.CHARGING &&
-                    it.scope==com.aegis.apa.agent.diagnosis.DeclarationScope.OBSERVATION && it.value==com.aegis.apa.agent.diagnosis.DeclarationValue.YES }
-                if(userCharged) {
-                    val result=batteryObservationResult.value
-                    if(result!=null && (result===diagnostic.observation || diagnostic.activeObservation!=null && result.start===diagnostic.activeObservation) && result.isUsableEvidence) {
-                        batteryObservationResult.value=result.copy(validity=BatteryObservationValidity.CHARGING_DURING_OBSERVATION,
-                            drainPercentPerHour=null,userDeclaredCharging=true)
-                        saveObservationResult(batteryObservationResult.value)
-                        batteryObservationNotice.value=if(appLanguage==AppLanguage.EN) "Your declaration of charging invalidated this rough observation; the report's independent statistics remain unchanged."
-                            else "依据你口述的观察期间充电，这段粗观察已作废；系统报告的独立统计未改写。"
-                    }
-                    if(diagnostic.activeObservation!=null && batteryObservationStart.value===diagnostic.activeObservation) {
-                        chargingDeclaredByUser=true
-                        savedStateHandle[ACTIVE_USER_DECLARED_WINDOW_KEY]=com.aegis.apa.agent.diagnosis.UserDeclarationPolicy.windowId(diagnostic.activeObservation)
-                        markBatteryObservationChargingObserved()
-                        batteryObservationNotice.value=if(appLanguage==AppLanguage.EN) "You reported charging during this observation; its unplugged assumption is invalid."
-                            else "你口述这段观察期间充过电；未充电观察条件已失效。"
-                    }
-                }
+                applyUserDeclarations(diagnostic.updates,diagnostic.observation,diagnostic.activeObservation)
+            }
+            if(localDeclaration!=null) {
+                if(powerDiagnostic.value!=null && agent.includePowerDiagnosticReport.value) return
+                if(!diagnosisConversation.commitLocal(localDeclaration,powerDiagnostic.value,batteryObservationResult.value,batteryObservationStart.value)) return
+                applyUserDeclarations(localDeclaration.updates,localDeclaration.observation,localDeclaration.activeObservation)
             }
             messages.value = messages.value + message
+        }
+    }
+
+    private fun applyUserDeclarations(updates:List<com.aegis.apa.agent.diagnosis.UserDeclaration>,
+        observation:BatteryObservationResult?,activeObservation:BatteryObservationPoint?) {
+        val userCharged=updates.any { it.kind==com.aegis.apa.agent.diagnosis.DeclarationKind.CHARGING &&
+            it.scope==com.aegis.apa.agent.diagnosis.DeclarationScope.OBSERVATION && it.value==com.aegis.apa.agent.diagnosis.DeclarationValue.YES }
+        if(userCharged) {
+            val result=batteryObservationResult.value
+            if(result!=null && (result===observation || activeObservation!=null && result.start===activeObservation) && result.isUsableEvidence) {
+                batteryObservationResult.value=result.copy(validity=BatteryObservationValidity.CHARGING_DURING_OBSERVATION,
+                    drainPercentPerHour=null,userDeclaredCharging=true)
+                saveObservationResult(batteryObservationResult.value)
+                batteryObservationNotice.value=if(appLanguage==AppLanguage.EN) "Your declaration of charging invalidated this rough observation; the report's independent statistics remain unchanged."
+                    else "依据你口述的观察期间充电，这段粗观察已作废；系统报告的独立统计未改写。"
+            }
+            if(activeObservation!=null && batteryObservationStart.value===activeObservation) {
+                chargingDeclaredByUser=true
+                savedStateHandle[ACTIVE_USER_DECLARED_WINDOW_KEY]=com.aegis.apa.agent.diagnosis.UserDeclarationPolicy.windowId(activeObservation)
+                markBatteryObservationChargingObserved()
+                batteryObservationNotice.value=if(appLanguage==AppLanguage.EN) "You reported charging during this observation; its unplugged assumption is invalid."
+                    else "你口述这段观察期间充过电；未充电观察条件已失效。"
+            }
         }
     }
 

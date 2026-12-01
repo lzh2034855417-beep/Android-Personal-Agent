@@ -77,7 +77,8 @@ fun AgentChatScreen(
     onOpenVerification: () -> Unit = {},
     onOpenGuidedDiagnostic: () -> Unit = {},
     reportImportStatus: String? = null,
-    rootAuthorizationPending: Boolean = false
+    rootAuthorizationPending: Boolean = false,
+    onLocalDeclaration: ((String, String) -> Boolean)? = null
 ) {
     val appLanguage = LocalAppLanguage.current
     val focusManager = LocalFocusManager.current
@@ -184,6 +185,9 @@ fun AgentChatScreen(
             )
         }.takeIf { includePowerDiagnosticReport }
         when {
+            onLocalDeclaration != null && !isOnlineMode && diagnostic == null &&
+                com.aegis.apa.agent.diagnosis.UserDeclarationParser.parse(message).isNotEmpty() ->
+                if (!onLocalDeclaration(message, attachedReportLabel)) { userMessage = message }
             blockingMessage != null -> onPreflightMessage(message, attachedReportLabel, blockingMessage)
             PowerAnalysisPreflight.classify(message) == PowerQuestionIntent.DRAIN_RATE && usableBatteryObservation != null ->
                 onLocalEvidenceMessage(message, attachedReportLabel, BatteryObservationReportBuilder.buildAnswer(usableBatteryObservation, appLanguage))

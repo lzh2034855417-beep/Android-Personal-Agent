@@ -136,6 +136,50 @@ class AgentChatHeaderLayoutTest {
         rule.runOnIdle { assertEquals("Level 0", page.selectedLevel.value) }
     }
 
+    @Test fun noKeyDeclarationUsesLocalRouteBeforeGuidanceOrRatePreflight() {
+        val question="这次观察期间充过电，掉电速度如何？"
+        val page=AgentPageState().apply { draft.value=question }
+        var localQuestion=""
+        showChat(AppLanguage.ZH_CN,320,1f,pageState=page,
+            onLocalDeclaration={ value, _ -> localQuestion=value;true },
+            onPreflightMessage={ _, _, _ -> error("Handle the declaration before using stale observation advice") },
+            onAnalyze={ _, _, _ -> error("No snapshot selected") },
+            onOnlineAnalyze={ _, _, _, _, _, _ -> error("No cloud key") })
+        rule.onNodeWithText("发送").performClick()
+        rule.runOnIdle { assertEquals(question,localQuestion);assertEquals("",page.draft.value) }
+    }
+
+    @Test fun aChargingQuestionIsNotSentToTheDeclarationRoute() {
+        val page=AgentPageState().apply { draft.value="现在在充电吗？" }
+        var guidance=""
+        showChat(AppLanguage.ZH_CN,320,1f,pageState=page,
+            onLocalDeclaration={ _, _ -> error("A question is not a declaration") },
+            onPreflightMessage={ _, _, message -> guidance=message })
+        rule.onNodeWithText("发送").performClick()
+        rule.runOnIdle { assertTrue(guidance.isNotBlank()) }
+    }
+
+    @Test fun aRejectedLocalDeclarationKeepsTheDraft() {
+        val question="现在正在充电"
+        val page=AgentPageState().apply { draft.value=question }
+        showChat(AppLanguage.ZH_CN,320,1f,pageState=page,onLocalDeclaration={ _, _ -> false })
+        rule.onNodeWithText("发送").performClick()
+        rule.runOnIdle { assertEquals(question,page.draft.value) }
+    }
+
+    @Test fun attachedReportDeclarationKeepsTheExistingReportRoute() {
+        val question="现在正在充电"
+        val page=AgentPageState().apply { includePowerDiagnosticReport.value=true;draft.value=question }
+        val snapshot=com.aegis.apa.model.PowerDiagnosticSnapshot(java.time.Instant.EPOCH,0L,emptyMap(),emptyList(),
+            com.aegis.apa.model.SystemPowerEvidence(),emptyList())
+        var localQuestion=""
+        showChat(AppLanguage.ZH_CN,320,1f,pageState=page,diagnostic=snapshot,
+            onLocalDeclaration={ _, _ -> error("Selected reports keep their bound context") },
+            onAnalyze={ value, _, _ -> localQuestion=value })
+        rule.onNodeWithText("发送").performClick()
+        rule.runOnIdle { assertEquals(question,localQuestion) }
+    }
+
     @Test fun noKeyFirstQuestionOffersTheExistingLocalEntryWithoutOpeningSettings() {
         val page = AgentPageState().apply { draft.value = "Why is my phone hot?" }
         var guidance = ""
@@ -200,6 +244,7 @@ class AgentChatHeaderLayoutTest {
         onAnalyze: (String, String, String?) -> Unit = { _, _, _ -> },
         onOnlineAnalyze: (String, String?, Boolean, Boolean, String, String?) -> Unit = { _, _, _, _, _, _ -> },
         onPreflightMessage: (String, String, String) -> Unit = { _, _, _ -> },
+        onLocalDeclaration: ((String, String) -> Boolean)? = null,
         onOpenSettings: () -> Unit = {}
     ) {
         InstrumentationRegistry.getInstrumentation().runOnMainSync { activity.setContent {
@@ -218,6 +263,7 @@ class AgentChatHeaderLayoutTest {
                             onAnalyze = onAnalyze, isOnlineAnalyzing = false,
                             onOnlineAnalyze = onOnlineAnalyze,
                             onPreflightMessage = onPreflightMessage, onLocalEvidenceMessage = { _, _, _ -> },
+                            onLocalDeclaration = onLocalDeclaration,
                             onClearConversation = {}, onOpenSettings = onOpenSettings,
                             onOpenVerification = onOpenVerification, conversationStorageError = storageError,
                             powerDiagnosticState = PowerDiagnosticUiState.Idle, powerDiagnostic = diagnostic,

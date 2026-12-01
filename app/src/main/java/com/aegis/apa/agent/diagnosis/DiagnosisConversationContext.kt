@@ -13,6 +13,9 @@ class DiagnosisConversationContext {
     class Pending internal constructor(val request:DiagnosisRequest,internal val snapshot:PowerDiagnosticSnapshot,internal val serial:Long,
         internal val declarationOnly:Boolean=false,internal val updates:List<UserDeclaration> = emptyList(),
         internal val observation:BatteryObservationResult?=null,internal val activeObservation:BatteryObservationPoint?=null)
+    class LocalPending internal constructor(val content:String,internal val snapshot:PowerDiagnosticSnapshot?,internal val serial:Long,
+        internal val values:List<UserDeclaration>,internal val updates:List<UserDeclaration>,
+        internal val observation:BatteryObservationResult?,internal val activeObservation:BatteryObservationPoint?)
     private var serial=0L
     private var binding:Binding?=null
     private var report:PowerDiagnosticSnapshot?=null
@@ -23,6 +26,36 @@ class DiagnosisConversationContext {
     private val followup=Regex("^(?:那)?它呢[？?]?$|^what about (?:it|this app|that app)[?]?$",RegexOption.IGNORE_CASE)
     @Synchronized fun clear() { serial++;binding=null;report=null;reportRevision=null;declarations=emptyList();observationWindow=null }
     @Synchronized fun invalidatePending() { serial++ }
+
+    /** Finite local declarations, without manufacturing a diagnostic report or using restored chat. */
+    @Synchronized fun prepareLocal(question:String,language:AppLanguage,snapshot:PowerDiagnosticSnapshot?=null,
+        observation:BatteryObservationResult?=null,activeObservation:BatteryObservationPoint?=null):LocalPending? {
+        val parsed=UserDeclarationParser.parse(question)
+        if(parsed.isEmpty()) return null
+        val ticket=++serial
+        if(report!==snapshot || reportRevision!=null) {
+            binding=null;declarations=emptyList();report=snapshot;reportRevision=null
+        }
+        val anchor=activeObservation ?: observation?.start
+        if(anchor!==observationWindow) {
+            declarations=declarations.filter { it.scope!=DeclarationScope.OBSERVATION };observationWindow=anchor
+        }
+        val updates=parsed.map { d->if(d.scope==DeclarationScope.OBSERVATION && anchor!=null)
+            d.copy(windowId=UserDeclarationPolicy.windowId(anchor)) else d }
+        val proposed=UserDeclarationPolicy.merge(declarations,updates)
+        val header=if(language==AppLanguage.EN) "Recorded as your declaration for this session, not a device reading."
+            else "按你本次口述记录，仅用于当前会话，不作为设备实测。"
+        return LocalPending(header+"\n"+UserDeclarationPolicy.describe(proposed,language),snapshot,ticket,
+            proposed,updates,observation,activeObservation)
+    }
+
+    @Synchronized fun commitLocal(pending:LocalPending,current:PowerDiagnosticSnapshot?,
+        observation:BatteryObservationResult?=null,activeObservation:BatteryObservationPoint?=null):Boolean {
+        if(pending.serial!=serial || pending.snapshot!==current || reportRevision!=null ||
+            (pending.activeObservation ?: pending.observation?.start)!==(activeObservation ?: observation?.start)) return false
+        declarations=pending.values
+        return true
+    }
 
     @Synchronized fun prepare(snapshot:PowerDiagnosticSnapshot,question:String,language:AppLanguage,
         references:ApprovedReferenceCatalog=ApprovedReferenceCatalog.UNAVAILABLE,

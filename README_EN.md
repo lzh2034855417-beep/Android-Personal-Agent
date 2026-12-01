@@ -10,6 +10,8 @@ An experimental Android app that explains battery, heat and resource readings us
 
 Current follow-up development uses `0.3.2-beta.2-dev` / code 9 and is not a published release. See the [rolling project plan](docs/PROJECT_PLAN_2026-12-01.md) for priorities and acceptance gates.
 
+Without a Key or attached system report, the development build accepts limited explicit charging/video/gaming declarations locally. Declarations remain separate from measurements; charging during a bound rough observation invalidates that observation. [Scope and limitations](docs/LOCAL_DECLARATIONS_ACCEPTANCE.md).
+
 - Local device/display/battery/RAM/storage readings, limited local rules and previewable PNG report cards, without a model key.
 - Structured device identity: original system identifiers, resolved display name and lookup source. Unknown models fall back to the system value.
 - User-triggered cloud analysis with a personally configured provider key; limited local rules when no valid configuration is available.

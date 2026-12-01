@@ -1298,6 +1298,9 @@ class MainActivity : ComponentActivity() {
                                     )
                                 },
                                 onClearConversation = { session.clearConversation() },
+                                onLocalDeclaration = { question, attachedReportLabel ->
+                                    session.handleLocalDeclaration(question, attachedReportLabel)
+                                },
                                 onOpenVerification = { showVerification = true },
                                 onOpenGuidedDiagnostic = { showGuided = true; guidedNotice = null },
                                 onOpenSettings = { exitVerification(); selectedPage = 4 },
