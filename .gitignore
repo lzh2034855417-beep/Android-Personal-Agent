@@ -17,3 +17,7 @@ keystore.properties
 .worktrees/
 __pycache__/
 *.py[cod]
+
+# Local verification outputs and raw research captures are not release sources.
+/local-testing/
+/docs/reference-research/raw/
