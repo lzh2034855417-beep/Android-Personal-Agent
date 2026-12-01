@@ -487,3 +487,12 @@ After the approved branch was locally synchronized to `D:/AndroidPersonalAgent`,
 - GitHub run 46616397139，源码 fbca23e，两项 job 均成功。离线 Python 46、Node20 通过；实际 Android16/API36 x86_64 仪器 XML 根节点 testsuites 统计为 104 项、101 通过、3 跳过、0 失败/错误，不把成功 job 误记为全部用例通过。
 - 仪器跳过：BugReportMetadataDiagnosticTest.inspectSelectedReportMetadataOnly 缺少用户选定 URI；RootAuthorizationUiTest 的两项用例分别要求已授权的小米实机和 Root 接口。模拟器不能代替这些条件。其余已执行交互包含聊天阅读锚点、原生菜单/键盘及开发线首用/导入反馈用例。
 - 本地 Debug SHA256：8EE7B865FD1C70366066022937956EE8EF91A67CF3A5D0DFFDC9B224438CA51D。校验记录见 releases/0.3.2-beta.2-dev-validation.json；实体手机、覆盖升级/数据保留、私人 OEM 原包和真实模型仍待验，不新增公开 Release。后续纯文档提交不会改变该源码的运行代码。
+
+### R03 无已附报告的有限本地声明（2026-12-01）
+
+- 源码 44c785e。复用 Q04 parser、DiagnosisConversationContext 序列及报告/观察绑定，新增无 Key/无已附报告的本地 pending/commit 和 Send 路由。提取共用说明及观察作废逻辑，不创建假报告、不修改解析器、不新增网络请求或系统写操作。
+- 新增 14 项 JVM、4 项仪器路由。首轮夹具未解除聊天加载，不把该轮失败记行为 RED；修正后临时禁用入口实际 14 项/8 失败，恢复实现后全量 935：931 通过、4 私人原包跳过、0 失败错误。最终本地五任务 1m57s 成功，两种 Lint 各 0 错误/40 警告，Debug/AndroidTest 构建成功。
+- 复核发现测试辅助函数尾随 lambda 绑定的编译问题，已修正并通过最终构建及仪器运行。复核增量确认 Boolean 回调拒绝时保留草稿，附报告/在线路由未变；没有忽略未修 Important。
+- GitHub run 46621953283 在源码 44c785e 两个 job 成功；离线 Python46/Node20。Android16 XML testsuites 108 项、105 通过、3 跳过、0 失败/错误。四个新 Send 用例（声明先于预检、充电问题不记录、附报告维持原路由、拒绝后保留草稿）均存在于报告且无失败/跳过。
+- 跳过项仍为 BugReportMetadataDiagnosticTest 的选定 URI 检查，以及 RootAuthorizationUiTest 两项 Root 设备条件用例。实体机、覆盖升级、私人 OEM 原包及真实模型仍待验；当前 Code9 开发身份未创建公开 Release。机器记录见 releases/0.3.2-beta.2-dev-local-declarations-validation.json。
+- 同期准备首批 24 条真值审阅清单：6 个 development 家族各 4 题，源语料文件哈希绑定，24 条全部待审；不选择验证/保留集，不改变语料、不虚构捕获或人工批准。见 ai-evals/TRUTH_REVIEW_BATCH_24.md。

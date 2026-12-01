@@ -33,3 +33,5 @@
 ## 验证入口
 
 `LocalDeclarationConversationTest` 覆盖状态、作废、撤回、换代和取消；`AgentChatHeaderLayoutTest` 补真实 Send 的声明优先、问题不记录、附报告保持既有路由、拒绝后保留草稿四个用例。最终执行结果见 [测试账本](TESTING.md)，编译不能替代仪器运行。
+
+2026-12-01 实际结果：源码 `44c785e`，14 项新增 JVM 全过；全量 935 项中 931 通过、4 私人原包用例跳过，零失败/错误。Debug/Release Lint 各零错误、40 警告，预览及仪器包构建成功。[云端运行](https://github.com/lzh2034855417-beep/Android-Personal-Agent/actions/runs/46621953283)两个 job 均成功；Android16 仪器 108 项、105 通过、3 条条件跳过，四项新增 Send 路由实际通过。跳过的是选定报告 URI 诊断及两项 Root 设备条件用例；不由此声称实体机、OEM 原包或真实模型通过。见[校验记录](releases/0.3.2-beta.2-dev-local-declarations-validation.json)。

@@ -1,0 +1,49 @@
+{
+  "versionName": "0.3.2-beta.2-dev-preview",
+  "versionCode": 9,
+  "sourceCommit": "44c785e325a3715514d2a3cf8b947365fadf5a37",
+  "apk": "APA-v0.3.2-beta.2-dev-debug.apk",
+  "sizeBytes": 17282808,
+  "sha256": "4772BFDAC28CAEE4482B97F9C8A690B4B7F98F1CD655F7B78A652F9E2390D298",
+  "localJvm": {
+    "passed": 931,
+    "errors": 0,
+    "skipped": 4,
+    "tests": 935,
+    "failures": 0
+  },
+  "localLint": {
+    "warningsPerVariant": 40,
+    "errors": 0
+  },
+  "physicalDeviceVerified": false,
+  "realModelVerified": false,
+  "published": false,
+  "ciRun": "https://github.com/lzh2034855417-beep/Android-Personal-Agent/actions/runs/46621953283",
+  "instrumentationStatus": "SUCCESS",
+  "cloudChecks": {
+    "status": "SUCCESS",
+    "pythonTests": 46,
+    "nodeTests": 20
+  },
+  "instrumentation": {
+    "tests": 108,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 3
+  },
+  "instrumentationSkips": [
+    {
+      "class": "com.aegis.apa.BugReportMetadataDiagnosticTest",
+      "test": "inspectSelectedReportMetadataOnly"
+    },
+    {
+      "class": "com.aegis.apa.RootAuthorizationUiTest",
+      "test": "devicePageAutomaticallyReadsAndCachesHardwareWithoutScheduling"
+    },
+    {
+      "class": "com.aegis.apa.RootAuthorizationUiTest",
+      "test": "existingRootGrantIsDetectedWithoutReadingBatteryOrReports"
+    }
+  ]
+}
