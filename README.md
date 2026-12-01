@@ -8,6 +8,8 @@
 
 ## 能做什么
 
+当前后续开发身份为 `0.3.2-beta.2-dev` / Code 9，尚未公开发布；优先同步稳定性修复。[当前长期规划与执行队列](docs/PROJECT_PLAN_2026-12-01.md)记录后续里程碑与验收门槛。
+
 - **免 Key 本地查看**：设备、屏幕、电池即时状态、内存和存储；本地规则解释与可预览的 PNG 分享卡片。
 - **设备识别**：保留系统型号，优先精确机型映射和离线名称库；展示名称来源，未知型号不猜商品名。
 - **Agent 对话**：自行配置模型服务 Key 后，主动发送问题与报告；没有 Key 时使用有限的本地规则。
@@ -90,7 +92,7 @@ $env:ANDROID_HOME="$env:LOCALAPPDATA\Android\Sdk"
 
 macOS/Linux 使用 `./gradlew` 执行相同任务。首次构建需要下载依赖；仅在已有缓存时加 `--offline`。
 
-- Debug：`com.aegis.apa.preview` / APA Preview，APK：`app/build/outputs/apk/debug/APA-v0.3.2-beta.1-debug.apk`，安装后显示版本 `0.3.2-beta.1-preview`。
+- 当前开发 Debug：`com.aegis.apa.preview` / APA Preview，APK：`app/build/outputs/apk/debug/APA-v0.3.2-beta.2-dev-debug.apk`，安装后显示版本 `0.3.2-beta.2-dev-preview`。
 - Release：`com.aegis.apa` / APA。预览版和正式版可同时存在，数据互不合并。
 - Debug 构建和 Lint/单元测试不需要发布密钥。APK/AAB 正式打包要求本地完整签名配置，不能把 Key 提交到 Git。
 - 本地 `keystore.properties` 使用 `storeFile`、`storePassword`、`keyAlias`、`keyPassword`；可用 `-Papa.signingProperties=本地文件` 指定替代配置，PowerShell 中整项加引号。相对 storeFile 按 app 模块目录解析。

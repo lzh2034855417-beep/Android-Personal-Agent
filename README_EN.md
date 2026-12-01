@@ -8,6 +8,8 @@ An experimental Android app that explains battery, heat and resource readings us
 
 ## Features
 
+Current follow-up development uses `0.3.2-beta.2-dev` / code 9 and is not a published release. See the [rolling project plan](docs/PROJECT_PLAN_2026-12-01.md) for priorities and acceptance gates.
+
 - Local device/display/battery/RAM/storage readings, limited local rules and previewable PNG report cards, without a model key.
 - Structured device identity: original system identifiers, resolved display name and lookup source. Unknown models fall back to the system value.
 - User-triggered cloud analysis with a personally configured provider key; limited local rules when no valid configuration is available.
@@ -89,7 +91,7 @@ Android 8/API 26+; compile SDK 36.1, target SDK 36. Use the committed Gradle wra
 
 On Windows use `gradlew.bat` and configure JAVA_HOME/ANDROID_HOME. Initial dependency downloads require network; use `--offline` only with a populated cache.
 
-- Debug package: `com.aegis.apa.preview` (APA Preview); APK: `app/build/outputs/apk/debug/APA-v0.3.2-beta.1-debug.apk`, installed version `0.3.2-beta.1-preview`.
+- Current development debug package: `com.aegis.apa.preview` (APA Preview); APK: `app/build/outputs/apk/debug/APA-v0.3.2-beta.2-dev-debug.apk`, installed version `0.3.2-beta.2-dev-preview`.
 - Release package: `com.aegis.apa` (APA). The two installations have separate data.
 - Debug and source checks require no release credentials. Release APK/AAB packaging requires complete local signing properties and an existing keystore.
 - Ignored `keystore.properties` contains storeFile, storePassword, keyAlias, keyPassword. Optional `-Papa.signingProperties=local-file` selects another properties file; quote the whole argument in PowerShell. Relative storeFile paths resolve from the app module.
