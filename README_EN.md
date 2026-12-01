@@ -28,6 +28,8 @@ A high consumption ranking does not prove an anomaly. One temperature or battery
 
 Requires **Android 8.0 or newer**. The current stable release is **[0.3.1](https://github.com/lzh2034855417-beep/Android-Personal-Agent/releases/tag/v0.3.1)**. Available readings depend on the device, permissions and report contents.
 
+For testing, **[0.3.2-beta.1](https://github.com/lzh2034855417-beep/Android-Personal-Agent/releases/tag/v0.3.2-beta.1)** was published on 2026-12-01. The release APK uses the stable app identity; the debug APK is a separate preview app. Device upgrades, data retention and some original-report regressions remain unverified. See [versions and source references](docs/VERSIONS.md) before installing.
+
 ## Getting started
 
 - **Device readings:** open Device. No additional setup is needed.

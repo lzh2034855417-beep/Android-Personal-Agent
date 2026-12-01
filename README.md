@@ -28,6 +28,8 @@
 
 支持 **Android 8.0 及以上**。当前正式版为 **[0.3.1](https://github.com/lzh2034855417-beep/Android-Personal-Agent/releases/tag/v0.3.1)**；可读数据取决于手机系统、权限和报告内容。
 
+想参与测试可下载 **[0.3.2-beta.1 测试版](https://github.com/lzh2034855417-beep/Android-Personal-Agent/releases/tag/v0.3.2-beta.1)**（2026-12-01 发布）。`release.apk` 沿用正式版身份，`debug.apk` 是可并存的独立预览应用。实机升级、数据保留和部分原报告回归仍待验证；安装前请看[版本与源码导航](docs/VERSIONS.md)。
+
 ## 第一次使用
 
 **只看设备信息：** 打开 APA → 设备，无需额外配置。
