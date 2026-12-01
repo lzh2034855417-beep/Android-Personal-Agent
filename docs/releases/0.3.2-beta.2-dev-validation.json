@@ -1,0 +1,52 @@
+{
+  "versionName": "0.3.2-beta.2-dev-preview",
+  "versionCode": 9,
+  "sourceCommit": "fbca23eec823bf5c942aa637370ac8a86da65cd8",
+  "apk": "APA-v0.3.2-beta.2-dev-debug.apk",
+  "sizeBytes": 16675358,
+  "sha256": "8EE7B865FD1C70366066022937956EE8EF91A67CF3A5D0DFFDC9B224438CA51D",
+  "localJvm": {
+    "failures": 0,
+    "errors": 0,
+    "skipped": 4,
+    "tests": 921,
+    "passed": 917
+  },
+  "localLint": {
+    "warningsPerVariant": 40,
+    "errors": 0
+  },
+  "physicalDeviceVerified": false,
+  "realModelVerified": false,
+  "published": false,
+  "ciRun": "https://github.com/lzh2034855417-beep/Android-Personal-Agent/actions/runs/46616397139",
+  "instrumentationStatus": "SUCCESS",
+  "instrumentation": {
+    "skipped": 3,
+    "errors": 0,
+    "failures": 0,
+    "tests": 104
+  },
+  "cloudChecks": {
+    "nodeTests": 20,
+    "status": "SUCCESS",
+    "pythonTests": 46
+  },
+  "instrumentationSkips": [
+    {
+      "class": "com.aegis.apa.BugReportMetadataDiagnosticTest",
+      "test": "inspectSelectedReportMetadataOnly",
+      "reason": "No user-selected report URI supplied"
+    },
+    {
+      "class": "com.aegis.apa.RootAuthorizationUiTest",
+      "test": "devicePageAutomaticallyReadsAndCachesHardwareWithoutScheduling",
+      "reason": "Requires a connected Xiaomi device with an existing Root grant"
+    },
+    {
+      "class": "com.aegis.apa.RootAuthorizationUiTest",
+      "test": "existingRootGrantIsDetectedWithoutReadingBatteryOrReports",
+      "reason": "Requires a Root interface"
+    }
+  ]
+}

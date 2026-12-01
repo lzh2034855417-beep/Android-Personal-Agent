@@ -1,5 +1,7 @@
 # Android continuous integration
 
+Current verification (2026-12-01): development source `fbca23e` passed both jobs in [run 46616397139](https://github.com/lzh2034855417-beep/Android-Personal-Agent/actions/runs/46616397139). The Android 16 emulator executed 104 tests: 101 passed, 3 skipped, zero failures/errors. The skipped cases require a selected report URI or physical Root-device conditions. This verifies hosted AVD startup and the executed UI tests, not OEM physical-device behavior. Earlier setup-only records below remain historical. See [machine-readable evidence](releases/0.3.2-beta.2-dev-validation.json).
+
 `.github/workflows/android-ci.yml` runs on pull requests and pushes. Its two independent Ubuntu 24.04 jobs provide separate check results; instrumentation does not depend on lint or JVM tests succeeding.
 
 The checks job runs `:app:testDebugUnitTest`, `:app:lintDebug`, `:app:lintRelease`, `:app:assembleDebug` and `:app:assembleDebugAndroidTest`. Gradle's `--continue` attempts independent tasks after a failure while retaining a failed job result. APKs are the debug preview and its test APK, signed with the normal generated debug key. CI never requests release packaging, supplies signing secrets or accesses a release keystore. The existing release signing guard remains in the app build script.

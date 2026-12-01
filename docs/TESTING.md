@@ -478,3 +478,12 @@ After the approved branch was locally synchronized to `D:/AndroidPersonalAgent`,
 - 实际 APK 元数据：Release=com.aegis.apa / 0.3.2-beta.1 / 8；Debug=com.aegis.apa.preview / 0.3.2-beta.1-preview / 8。apksigner 验证通过，Release 证书 SHA256 与 0.3.1 一致（d1337122b50d6bccb31f6d70f5e8c96a3f0e92106ccb899cf7168776a9cb0feb）；基线为 Code6，满足覆盖安装身份条件，但升级与数据保留未实机验证。
 - Release SHA256：28EA16D3CF0AC242D64B1C8E52F484559D61358073DDED6896377648048E9AA8；Debug SHA256：823F31CFF29160C33603665CF16F3703D62D4CECBBC4CC37E7A2EE005C928BCA。工作区根目录及独立归档副本均核对一致，旧 0.3.1 APK 未覆盖。
 - 当前无本地手机／模拟器，三份私人 ZIP 配置路径均不存在；真实模型、真机升级、界面和重新导入后答案仍待验。详情及机器可读清单见 releases/0.3.2-beta.1.md 与 releases/0.3.2-beta.1-validation.json。验证文档提交不改变 APK 对应源码。
+
+### R01 长期规划刷新与稳定性同步（2026-12-01）
+
+- 当前规划入口更新为 PROJECT_PLAN_2026-12-01.md，保留历史任务来源。开发源码 fbca23e 将 main #7 的三个聊天实现文件和仪器夹具移植到 0.3.2，保留报告/本地入口增量；开发身份为 0.3.2-beta.2-dev / Code9。既有 beta.1 标签和发布成品不变。
+- 本地实际执行 testDebugUnitTest、lintDebug、lintRelease、assembleDebug、assembleDebugAndroidTest，1m36s 成功。921 JVM：917 通过、4 私人原包用例跳过、0 失败/错误；两种 Lint 各 0 错误/40 警告（含两项新增 FrequentlyChangingValue 提示）；预览与仪器 APK 编译成功。未打签名 Release、未安装实体手机。
+- 8 段工作流 shell 语法、变更文档链接和 diff 检查通过；显式 AVD 目录、启动进程检查和一致的 adb 目标已适配。独立只读复核未发现可操作问题。
+- GitHub run 46616397139，源码 fbca23e，两项 job 均成功。离线 Python 46、Node20 通过；实际 Android16/API36 x86_64 仪器 XML 根节点 testsuites 统计为 104 项、101 通过、3 跳过、0 失败/错误，不把成功 job 误记为全部用例通过。
+- 仪器跳过：BugReportMetadataDiagnosticTest.inspectSelectedReportMetadataOnly 缺少用户选定 URI；RootAuthorizationUiTest 的两项用例分别要求已授权的小米实机和 Root 接口。模拟器不能代替这些条件。其余已执行交互包含聊天阅读锚点、原生菜单/键盘及开发线首用/导入反馈用例。
+- 本地 Debug SHA256：8EE7B865FD1C70366066022937956EE8EF91A67CF3A5D0DFFDC9B224438CA51D。校验记录见 releases/0.3.2-beta.2-dev-validation.json；实体手机、覆盖升级/数据保留、私人 OEM 原包和真实模型仍待验，不新增公开 Release。后续纯文档提交不会改变该源码的运行代码。
