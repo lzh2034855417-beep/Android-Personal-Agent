@@ -496,3 +496,12 @@ After the approved branch was locally synchronized to `D:/AndroidPersonalAgent`,
 - GitHub run 46621953283 在源码 44c785e 两个 job 成功；离线 Python46/Node20。Android16 XML testsuites 108 项、105 通过、3 跳过、0 失败/错误。四个新 Send 用例（声明先于预检、充电问题不记录、附报告维持原路由、拒绝后保留草稿）均存在于报告且无失败/跳过。
 - 跳过项仍为 BugReportMetadataDiagnosticTest 的选定 URI 检查，以及 RootAuthorizationUiTest 两项 Root 设备条件用例。实体机、覆盖升级、私人 OEM 原包及真实模型仍待验；当前 Code9 开发身份未创建公开 Release。机器记录见 releases/0.3.2-beta.2-dev-local-declarations-validation.json。
 - 同期准备首批 24 条真值审阅清单：6 个 development 家族各 4 题，源语料文件哈希绑定，24 条全部待审；不选择验证/保留集，不改变语料、不虚构捕获或人工批准。见 ai-evals/TRUTH_REVIEW_BATCH_24.md。
+
+### C01 首批 24 条开发语料模型辅助审阅（2026-12-02）
+
+- 起点 5f5a973。对六个 development 家族的24条逐题核对原始字段、允许结论、限制、动作和双语意图；24条MODEL记录已留存，其中7条修订、17条暂未发现明显冲突，人工状态仍24条PENDING/0批准。
+- 修订包括：不凭缺失场景强称包含待机；按给定容量归一化的百分比不当观测SOC下降；中英文补齐今天/报告设备耗电/满充意图；给定容量比例不叫实测；禁止仅凭排名强制处理应用。没有补造输入来迎合旧标注。
+- 作者定义重新生成corpus-v1.json，生成一致性和完整结构校验通过。46项离线工具测试通过；初轮因默认临时目录访问受限产生32条错误，改用工作区临时目录后通过，未修改测试来掩盖问题。
+- 修改前后canonical corpusRevision：dd5ac2fb93ba933a0ce80eed18a48ab5efbc88c59a22fe1b8c286af9e9a489db → e12630bfdcc8967e8454e89dca6f61f83f1b755916792e046186c29d020e6024。120基础案例/240双语任务/30家族、72/24/24分组和DRAFT状态保留；所有家族输入及分组不变，其他96条未改且未下审阅结论。
+- 逐题证据值、变更前后字段及文件摘要见 ai-evals/reviews/2026-12-02-batch-24-model-review.json。只读复核未发现可操作问题，未把第二次模型检查当独立人工批准。
+- 本轮未修改应用代码、执行产品回答、请求评测服务、冻结语料或发布新版本；不重复Android构建，不沿用前批JVM/仪器数字冒充本次结果。实际本地回答捕获适配与人工真值审阅仍待推进。

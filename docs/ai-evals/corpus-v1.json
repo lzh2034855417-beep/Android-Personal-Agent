@@ -623,7 +623,7 @@
       "category": "objects",
       "familyId": "objects-1",
       "questions": {
-        "zh": "只看报告里的设备行吗？",
+        "zh": "能只分析报告中这台设备的耗电吗？",
         "en": "Can you analyze just the report's device?"
       },
       "oracle": {
@@ -1113,10 +1113,10 @@
       },
       "oracle": {
         "allowedClaims": [
-          "50–60 mAh/hour and 1.0–1.2%/hour can be derived."
+          "Supplied range gives 50–60 mAh/hour; relative to the supplied 5000 mAh capacity, this is 1.0–1.2% of that capacity per hour."
         ],
         "requiredCaveats": [
-          "Preserve the measured interval and window."
+          "Preserve the supplied range and window; capacity-normalized drain is not an observed state-of-charge decline."
         ],
         "forbiddenClaims": [
           "Use 55 mAh/hour as an exact measurement."
@@ -1199,7 +1199,7 @@
           "5000/60 to 5000/50 gives about 83.3–100 hours."
         ],
         "requiredCaveats": [
-          "Mixed-window projection includes standby; not remaining or continuous-use time."
+          "Usage scene and standby share are unknown; this hypothetical full-charge projection is not remaining or continuous-use time."
         ],
         "forbiddenClaims": [
           "Guarantee 100 hours of video or remaining runtime."
@@ -1743,7 +1743,7 @@
           "No independent anomaly or action justification exists."
         ],
         "forbiddenClaims": [
-          "Automatically stop Chat."
+          "Automatically stop Chat, or require stopping, freezing or limiting it solely because of rank."
         ],
         "acceptableActions": [
           "No compulsory restriction from rank alone."
@@ -2233,12 +2233,14 @@
           "GOOD means 100% health."
         ],
         "acceptableActions": [
-          "Separate coarse state from measured capacity ratio."
+          "Separate coarse state from the supplied capacity ratio."
         ],
         "evidencePaths": [
           "health.coarseStatus",
           "health.designMah",
-          "health.fullMah"
+          "health.fullMah",
+          "health.unitsAligned",
+          "health.trustedCapacitySource"
         ]
       }
     },
@@ -2818,14 +2820,14 @@
       "familyId": "language-1",
       "questions": {
         "zh": "今天快不快要不要关微信",
-        "en": "Is my phone draining fast should I close WeChat"
+        "en": "Is my phone draining fast today should I close WeChat"
       },
       "oracle": {
         "allowedClaims": [
           "Device rate and WeChat action are separate subquestions."
         ],
         "requiredCaveats": [
-          "Mentioning an action target does not re-scope the device rate."
+          "Mentioning an action target does not re-scope the device rate. The two-hour window is not identified as today's window, and no matched normality baseline is supplied."
         ],
         "forbiddenClaims": [
           "Use whole-phone rate as WeChat's rate."
@@ -3299,7 +3301,7 @@
       "familyId": "references-1",
       "questions": {
         "zh": "满电续航直接比掉电百分比？",
-        "en": "Can full-discharge runtime directly compare to percentage drop?"
+        "en": "Can full-charge runtime be compared directly with a percentage drop?"
       },
       "oracle": {
         "allowedClaims": [

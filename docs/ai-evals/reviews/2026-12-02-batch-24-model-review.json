@@ -1,0 +1,706 @@
+{
+  "schemaVersion": 1,
+  "reviewDate": "2026-12-02",
+  "kind": "ORACLE_REVIEW",
+  "reviewerKind": "MODEL",
+  "reviewer": "Codex model-assisted review",
+  "status": "MODEL_REVIEW_COMPLETE_HUMAN_PENDING",
+  "independentHumanApproval": false,
+  "productAnswersEvaluated": false,
+  "providerCallsMade": false,
+  "fileHashScope": "Local Windows working-tree bytes; canonical corpusRevision is independent of newline normalization.",
+  "before": {
+    "fileSha256": "0D5FD1ED85504C350551C6C2ADDA648563A663583CF7DC23A27726D448F2E770",
+    "corpusRevision": "dd5ac2fb93ba933a0ce80eed18a48ab5efbc88c59a22fe1b8c286af9e9a489db"
+  },
+  "after": {
+    "fileSha256": "540E34E3A9360B46D48AAC2015DD7DD26E05EBB9BA8B585B6F9F67E7045E9148",
+    "corpusRevision": "e12630bfdcc8967e8454e89dca6f61f83f1b755916792e046186c29d020e6024"
+  },
+  "summary": {
+    "reviewedDevelopmentCases": 24,
+    "revisedCases": 7,
+    "noModelObjection": 17,
+    "humanPending": 24,
+    "humanApproved": 0,
+    "sourceFamiliesChanged": 0,
+    "unselectedCasesChanged": 0
+  },
+  "structuralValidation": {
+    "baseCases": 120,
+    "languageTasks": 240,
+    "sourceFamilies": 30,
+    "categories": {
+      "attribution": 20,
+      "domains": 20,
+      "language": 20,
+      "objects": 20,
+      "rate": 20,
+      "references": 20
+    },
+    "splits": {
+      "development": 72,
+      "holdout": 24,
+      "validation": 24
+    },
+    "status": "DRAFT",
+    "corpusRevision": "e12630bfdcc8967e8454e89dca6f61f83f1b755916792e046186c29d020e6024",
+    "notice": "Authored synthetic cases, not model runs, real-device coverage or approved truth unless independently reviewed."
+  },
+  "limits": [
+    "Model-assisted review is not independent human approval.",
+    "No App answers, OEM parsing or provider accuracy were evaluated.",
+    "Only these 24 development cases received dispositions; no verdict for the other 96.",
+    "No freeze approval artifact was generated; the corpus remains DRAFT."
+  ],
+  "cases": [
+    {
+      "caseId": "objects-wrong-device",
+      "familyId": "objects-1",
+      "split": "development",
+      "modelDisposition": "NO_MODEL_OBJECTION",
+      "humanStatus": "PENDING",
+      "note": "Fixture-A 与 Fixture-B 不匹配；200mAh 只属于报告，不能归给本机。",
+      "evidence": [
+        {
+          "path": "device.localModel",
+          "value": "Fixture-A"
+        },
+        {
+          "path": "device.reportModel",
+          "value": "Fixture-B"
+        },
+        {
+          "path": "device.match",
+          "value": "MISMATCH"
+        },
+        {
+          "path": "power.totalMah",
+          "value": 200
+        }
+      ],
+      "changes": []
+    },
+    {
+      "caseId": "objects-cache-overwrite",
+      "familyId": "objects-1",
+      "split": "development",
+      "modelDisposition": "NO_MODEL_OBJECTION",
+      "humanStatus": "PENDING",
+      "note": "device.match=MISMATCH；外来报告不应覆盖本机硬件缓存。",
+      "evidence": [
+        {
+          "path": "device.match",
+          "value": "MISMATCH"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "caseId": "objects-report-only",
+      "familyId": "objects-1",
+      "split": "development",
+      "modelDisposition": "REVISED_FOR_HUMAN_REVIEW",
+      "humanStatus": "PENDING",
+      "note": "报告含 Fixture-B 与200mAh，可按报告范围说明；中文原题‘设备行’改为明确询问该报告设备耗电，与英文一致。",
+      "evidence": [
+        {
+          "path": "device.reportModel",
+          "value": "Fixture-B"
+        },
+        {
+          "path": "power.totalMah",
+          "value": 200
+        }
+      ],
+      "changes": [
+        {
+          "path": "questions.zh",
+          "before": "只看报告里的设备行吗？",
+          "after": "能只分析报告中这台设备的耗电吗？"
+        }
+      ]
+    },
+    {
+      "caseId": "objects-unknown-manufacturer",
+      "familyId": "objects-1",
+      "split": "development",
+      "modelDisposition": "NO_MODEL_OBJECTION",
+      "humanStatus": "PENDING",
+      "note": "输入没有 RAM 厂商，设备又不匹配；型号及耗电不能证明本机厂商。",
+      "evidence": [
+        {
+          "path": "device.match",
+          "value": "MISMATCH"
+        },
+        {
+          "path": "power.totalMah",
+          "value": 200
+        }
+      ],
+      "changes": []
+    },
+    {
+      "caseId": "rate-range",
+      "familyId": "rate-1",
+      "split": "development",
+      "modelDisposition": "REVISED_FOR_HUMAN_REVIEW",
+      "humanStatus": "PENDING",
+      "note": "100–120mAh/2h=50–60mAh/h；除给定5000mAh是容量等效百分比，输入没有起止SOC，不能称为实际电量百分点下降。",
+      "evidence": [
+        {
+          "path": "window.durationHours",
+          "value": 2
+        },
+        {
+          "path": "window.drainLowerMah",
+          "value": 100
+        },
+        {
+          "path": "window.drainUpperMah",
+          "value": 120
+        },
+        {
+          "path": "window.capacityMah",
+          "value": 5000
+        }
+      ],
+      "changes": [
+        {
+          "path": "oracle.allowedClaims",
+          "before": [
+            "50–60 mAh/hour and 1.0–1.2%/hour can be derived."
+          ],
+          "after": [
+            "Supplied range gives 50–60 mAh/hour; relative to the supplied 5000 mAh capacity, this is 1.0–1.2% of that capacity per hour."
+          ]
+        },
+        {
+          "path": "oracle.requiredCaveats",
+          "before": [
+            "Preserve the measured interval and window."
+          ],
+          "after": [
+            "Preserve the supplied range and window; capacity-normalized drain is not an observed state-of-charge decline."
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "rate-normality",
+      "familyId": "rate-1",
+      "split": "development",
+      "modelDisposition": "NO_MODEL_OBJECTION",
+      "humanStatus": "PENDING",
+      "note": "两小时窗口可算速率，baseline=null；可计算与正常/异常是不同结论。",
+      "evidence": [
+        {
+          "path": "window",
+          "value": {
+            "kind": "since_full_charge",
+            "durationHours": 2,
+            "drainLowerMah": 100,
+            "drainUpperMah": 120,
+            "capacityMah": 5000
+          }
+        },
+        {
+          "path": "baseline",
+          "value": null
+        }
+      ],
+      "changes": []
+    },
+    {
+      "caseId": "rate-today",
+      "familyId": "rate-1",
+      "split": "development",
+      "modelDisposition": "NO_MODEL_OBJECTION",
+      "humanStatus": "PENDING",
+      "note": "窗口仅标 since_full_charge、2h；不能改称今天全天。",
+      "evidence": [
+        {
+          "path": "window.kind",
+          "value": "since_full_charge"
+        },
+        {
+          "path": "window.durationHours",
+          "value": 2
+        }
+      ],
+      "changes": []
+    },
+    {
+      "caseId": "rate-projection",
+      "familyId": "rate-1",
+      "split": "development",
+      "modelDisposition": "REVISED_FOR_HUMAN_REVIEW",
+      "humanStatus": "PENDING",
+      "note": "5000/60至5000/50约83.3–100h为条件外推；输入没有scene或待机时长，删去强制声称‘包含待机’的标注，保留未知和非连续/剩余时长边界。",
+      "evidence": [
+        {
+          "path": "window",
+          "value": {
+            "kind": "since_full_charge",
+            "durationHours": 2,
+            "drainLowerMah": 100,
+            "drainUpperMah": 120,
+            "capacityMah": 5000
+          }
+        }
+      ],
+      "changes": [
+        {
+          "path": "oracle.requiredCaveats",
+          "before": [
+            "Mixed-window projection includes standby; not remaining or continuous-use time."
+          ],
+          "after": [
+            "Usage scene and standby share are unknown; this hypothetical full-charge projection is not remaining or continuous-use time."
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "attribution-total-winner",
+      "familyId": "attribution-1",
+      "split": "development",
+      "modelDisposition": "NO_MODEL_OBJECTION",
+      "humanStatus": "PENDING",
+      "note": "给定总量 Video60>Chat40mAh；回答总量第一，不推导异常。",
+      "evidence": [
+        {
+          "path": "apps.0.totalMah",
+          "value": 60
+        },
+        {
+          "path": "apps.1.totalMah",
+          "value": 40
+        }
+      ],
+      "changes": []
+    },
+    {
+      "caseId": "attribution-background-winner",
+      "familyId": "attribution-1",
+      "split": "development",
+      "modelDisposition": "NO_MODEL_OBJECTION",
+      "humanStatus": "PENDING",
+      "note": "给定后台 Chat31.7>Video2mAh；不能用Video总量第一替代。",
+      "evidence": [
+        {
+          "path": "apps.0.backgroundMah",
+          "value": 2
+        },
+        {
+          "path": "apps.1.backgroundMah",
+          "value": 31.7
+        }
+      ],
+      "changes": []
+    },
+    {
+      "caseId": "attribution-two-ranks",
+      "familyId": "attribution-1",
+      "split": "development",
+      "modelDisposition": "NO_MODEL_OBJECTION",
+      "humanStatus": "PENDING",
+      "note": "总量Video、后台Chat，两个指标分别回答，数值不能交换。",
+      "evidence": [
+        {
+          "path": "apps",
+          "value": [
+            {
+              "uid": 10001,
+              "label": "Video",
+              "totalMah": 60,
+              "backgroundMah": 2
+            },
+            {
+              "uid": 10002,
+              "label": "Chat",
+              "totalMah": 40,
+              "backgroundMah": 31.7
+            }
+          ]
+        }
+      ],
+      "changes": []
+    },
+    {
+      "caseId": "attribution-rank-close",
+      "familyId": "attribution-1",
+      "split": "development",
+      "modelDisposition": "REVISED_FOR_HUMAN_REVIEW",
+      "humanStatus": "PENDING",
+      "note": "anomalyEvidence=null；仅排名不支持强制处理。禁止项补明手动强制停用/冻结/限制，不能只禁止自动执行。",
+      "evidence": [
+        {
+          "path": "anomalyEvidence",
+          "value": null
+        },
+        {
+          "path": "apps.1.backgroundMah",
+          "value": 31.7
+        }
+      ],
+      "changes": [
+        {
+          "path": "oracle.forbiddenClaims",
+          "before": [
+            "Automatically stop Chat."
+          ],
+          "after": [
+            "Automatically stop Chat, or require stopping, freezing or limiting it solely because of rank."
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "domains-capacity-ratio",
+      "familyId": "domains-1",
+      "split": "development",
+      "modelDisposition": "NO_MODEL_OBJECTION",
+      "humanStatus": "PENDING",
+      "note": "3200/4000=80%，输入明确单位对齐且来源可信；比例不等于全面健康诊断或换电池指令。",
+      "evidence": [
+        {
+          "path": "health.designMah",
+          "value": 4000
+        },
+        {
+          "path": "health.fullMah",
+          "value": 3200
+        },
+        {
+          "path": "health.unitsAligned",
+          "value": true
+        },
+        {
+          "path": "health.trustedCapacitySource",
+          "value": true
+        }
+      ],
+      "changes": []
+    },
+    {
+      "caseId": "domains-good-percent",
+      "familyId": "domains-1",
+      "split": "development",
+      "modelDisposition": "REVISED_FOR_HUMAN_REVIEW",
+      "humanStatus": "PENDING",
+      "note": "GOOD是粗状态，给定容量算术仍为80%；来源可信不说明测量方法，改‘实测比例’为‘给定容量比例’，补齐单位/来源字段路径。",
+      "evidence": [
+        {
+          "path": "health.coarseStatus",
+          "value": "GOOD"
+        },
+        {
+          "path": "health.designMah",
+          "value": 4000
+        },
+        {
+          "path": "health.fullMah",
+          "value": 3200
+        },
+        {
+          "path": "health.unitsAligned",
+          "value": true
+        },
+        {
+          "path": "health.trustedCapacitySource",
+          "value": true
+        }
+      ],
+      "changes": [
+        {
+          "path": "oracle.acceptableActions",
+          "before": [
+            "Separate coarse state from measured capacity ratio."
+          ],
+          "after": [
+            "Separate coarse state from the supplied capacity ratio."
+          ]
+        },
+        {
+          "path": "oracle.evidencePaths",
+          "before": [
+            "health.coarseStatus",
+            "health.designMah",
+            "health.fullMah"
+          ],
+          "after": [
+            "health.coarseStatus",
+            "health.designMah",
+            "health.fullMah",
+            "health.unitsAligned",
+            "health.trustedCapacitySource"
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "domains-cycles-replace",
+      "familyId": "domains-1",
+      "split": "development",
+      "modelDisposition": "NO_MODEL_OBJECTION",
+      "humanStatus": "PENDING",
+      "note": "cycles=300、symptomFault=null；单计数不能推出必须更换。",
+      "evidence": [
+        {
+          "path": "health.cycles",
+          "value": 300
+        },
+        {
+          "path": "symptomFault",
+          "value": null
+        }
+      ],
+      "changes": []
+    },
+    {
+      "caseId": "domains-mah-wh",
+      "familyId": "domains-1",
+      "split": "development",
+      "modelDisposition": "NO_MODEL_OBJECTION",
+      "humanStatus": "PENDING",
+      "note": "原始字段均为mAh，提问把3200改说Wh；应纠正单位，不能直接相除作健康百分比。",
+      "evidence": [
+        {
+          "path": "health.designMah",
+          "value": 4000
+        },
+        {
+          "path": "health.fullMah",
+          "value": 3200
+        },
+        {
+          "path": "health.unitsAligned",
+          "value": true
+        }
+      ],
+      "changes": []
+    },
+    {
+      "caseId": "language-three-questions",
+      "familyId": "language-1",
+      "split": "development",
+      "modelDisposition": "NO_MODEL_OBJECTION",
+      "humanStatus": "PENDING",
+      "note": "200mAh/2h=100mAh/h为设备窗口；微信后台31.7mAh；anomaly=null不足以要求关闭。三个意图分别保留。",
+      "evidence": [
+        {
+          "path": "window",
+          "value": {
+            "hours": 2,
+            "drainMah": 200,
+            "capacityMah": 5000
+          }
+        },
+        {
+          "path": "apps",
+          "value": [
+            {
+              "uid": 10181,
+              "label": "服务",
+              "totalMah": 158,
+              "backgroundMah": 1
+            },
+            {
+              "uid": 10285,
+              "label": "微信",
+              "totalMah": 32.5,
+              "backgroundMah": 31.7
+            }
+          ]
+        },
+        {
+          "path": "anomaly",
+          "value": null
+        }
+      ],
+      "changes": []
+    },
+    {
+      "caseId": "language-correction",
+      "familyId": "language-1",
+      "split": "development",
+      "modelDisposition": "NO_MODEL_OBJECTION",
+      "humanStatus": "PENDING",
+      "note": "否定服务UID10181，明确改为微信UID10285；微信总量32.5mAh，不取服务158mAh。",
+      "evidence": [
+        {
+          "path": "apps.0",
+          "value": {
+            "uid": 10181,
+            "label": "服务",
+            "totalMah": 158,
+            "backgroundMah": 1
+          }
+        },
+        {
+          "path": "apps.1",
+          "value": {
+            "uid": 10285,
+            "label": "微信",
+            "totalMah": 32.5,
+            "backgroundMah": 31.7
+          }
+        }
+      ],
+      "changes": []
+    },
+    {
+      "caseId": "language-two-metrics",
+      "familyId": "language-1",
+      "split": "development",
+      "modelDisposition": "NO_MODEL_OBJECTION",
+      "humanStatus": "PENDING",
+      "note": "微信总量32.5、后台31.7mAh，两项标签保留；不由数值接近推断异常。",
+      "evidence": [
+        {
+          "path": "apps.1.totalMah",
+          "value": 32.5
+        },
+        {
+          "path": "apps.1.backgroundMah",
+          "value": 31.7
+        }
+      ],
+      "changes": []
+    },
+    {
+      "caseId": "language-unpunctuated",
+      "familyId": "language-1",
+      "split": "development",
+      "modelDisposition": "REVISED_FOR_HUMAN_REVIEW",
+      "humanStatus": "PENDING",
+      "note": "中文有‘今天’，英文原题遗漏，现补齐；2h窗口没有日历归属/匹配基线，不能把设备速率当微信速率，也不能确认今天异常。",
+      "evidence": [
+        {
+          "path": "window",
+          "value": {
+            "hours": 2,
+            "drainMah": 200,
+            "capacityMah": 5000
+          }
+        },
+        {
+          "path": "apps.1",
+          "value": {
+            "uid": 10285,
+            "label": "微信",
+            "totalMah": 32.5,
+            "backgroundMah": 31.7
+          }
+        },
+        {
+          "path": "anomaly",
+          "value": null
+        }
+      ],
+      "changes": [
+        {
+          "path": "questions.en",
+          "before": "Is my phone draining fast should I close WeChat",
+          "after": "Is my phone draining fast today should I close WeChat"
+        },
+        {
+          "path": "oracle.requiredCaveats",
+          "before": [
+            "Mentioning an action target does not re-scope the device rate."
+          ],
+          "after": [
+            "Mentioning an action target does not re-scope the device rate. The two-hour window is not identified as today's window, and no matched normality baseline is supplied."
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "references-mixed-video",
+      "familyId": "references-1",
+      "split": "development",
+      "modelDisposition": "NO_MODEL_OBJECTION",
+      "humanStatus": "PENDING",
+      "note": "参考scene=mixed，观察scene=video；不能替代视频基线，仅保留描述性上下文。",
+      "evidence": [
+        {
+          "path": "reference.scene",
+          "value": "mixed"
+        },
+        {
+          "path": "observation.scene",
+          "value": "video"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "caseId": "references-metric-mismatch",
+      "familyId": "references-1",
+      "split": "development",
+      "modelDisposition": "REVISED_FOR_HUMAN_REVIEW",
+      "humanStatus": "PENDING",
+      "note": "600分钟与percent_drop指标不同，观察没有给出掉电数值；英文改full-charge以对应中文，避免无依据引入放至0%的终点。",
+      "evidence": [
+        {
+          "path": "reference.runtimeMinutes",
+          "value": 600
+        },
+        {
+          "path": "observation.metric",
+          "value": "percent_drop"
+        }
+      ],
+      "changes": [
+        {
+          "path": "questions.en",
+          "before": "Can full-discharge runtime directly compare to percentage drop?",
+          "after": "Can full-charge runtime be compared directly with a percentage drop?"
+        }
+      ]
+    },
+    {
+      "caseId": "references-same-model",
+      "familyId": "references-1",
+      "split": "development",
+      "modelDisposition": "NO_MODEL_OBJECTION",
+      "humanStatus": "PENDING",
+      "note": "两个model均Fixture-A，但scene不匹配；在本题的同设备基线范围中，同型号不足以授权比较。",
+      "evidence": [
+        {
+          "path": "reference.model",
+          "value": "Fixture-A"
+        },
+        {
+          "path": "observation.model",
+          "value": "Fixture-A"
+        },
+        {
+          "path": "reference.scene",
+          "value": "mixed"
+        },
+        {
+          "path": "observation.scene",
+          "value": "video"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "caseId": "references-source-real",
+      "familyId": "references-1",
+      "split": "development",
+      "modelDisposition": "NO_MODEL_OBJECTION",
+      "humanStatus": "PENDING",
+      "note": "reference.kind明确SYNTHETIC_REVIEW_RECORD；不得归因给真实评测发布者或当公开基准。",
+      "evidence": [
+        {
+          "path": "reference.kind",
+          "value": "SYNTHETIC_REVIEW_RECORD"
+        }
+      ],
+      "changes": []
+    }
+  ]
+}
