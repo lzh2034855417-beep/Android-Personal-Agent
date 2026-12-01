@@ -4,7 +4,7 @@ An experimental Android app that explains battery, heat and resource readings us
 
 [中文](README.md) · [Roadmap](ROADMAP.md) · [Architecture audit](docs/ARCHITECTURE.md) · [Data contract](docs/DATA_MODEL.md) · [Technical debt](docs/TECH_DEBT.md) · [Testing](docs/TESTING.md)
 
-> This development branch is now **`0.3.2-beta.1` (`versionCode 8`), a local test candidate**, not a published release. Debug uses the separate package `com.aegis.apa.preview` and displays `0.3.2-beta.1-preview`; the release candidate retains `com.aegis.apa`. See the [candidate notes and validation limits](docs/releases/0.3.2-beta.1.md). Published APKs and notes are listed on [GitHub Releases](https://github.com/lzh2034855417-beep/Android-Personal-Agent/releases).
+> **`0.3.2-beta.1` (`versionCode 8`) was published as a [pre-release](https://github.com/lzh2034855417-beep/Android-Personal-Agent/releases/tag/v0.3.2-beta.1) on 2026-12-01**. Device acceptance and some original-report regressions remain pending. Debug uses the separate package `com.aegis.apa.preview` and displays `0.3.2-beta.1-preview`; release retains `com.aegis.apa`. See the [release notes and validation limits](docs/releases/0.3.2-beta.1.md). [0.3.1 remains stable](https://github.com/lzh2034855417-beep/Android-Personal-Agent/releases/latest); use tag `v0.3.2-beta.1` to reproduce the beta build.
 
 ## Features
 

@@ -4,7 +4,7 @@
 
 [English](README_EN.md) · [路线图](ROADMAP.md) · [架构审计](docs/ARCHITECTURE.md) · [数据规范](docs/DATA_MODEL.md) · [技术债](docs/TECH_DEBT.md) · [测试](docs/TESTING.md)
 
-> 当前开发线已推进到 **`0.3.2-beta.1`（`versionCode 8`）本地测试候选**，尚未公开发布。Debug 是独立包 `com.aegis.apa.preview`，显示 `0.3.2-beta.1-preview`；Release 候选沿用 `com.aegis.apa`。变更、适用范围与待验项见 [本版说明](docs/releases/0.3.2-beta.1.md)。已发布 APK 与对应说明以 [GitHub Releases](https://github.com/lzh2034855417-beep/Android-Personal-Agent/releases) 为准。
+> **`0.3.2-beta.1`（`versionCode 8`）已于 2026-12-01 作为[预发布测试版](https://github.com/lzh2034855417-beep/Android-Personal-Agent/releases/tag/v0.3.2-beta.1)公开**，实机与部分原报告回归仍待验收。Debug 是独立包 `com.aegis.apa.preview`，显示 `0.3.2-beta.1-preview`；Release 沿用 `com.aegis.apa`。变更、适用范围与待验项见 [本版说明](docs/releases/0.3.2-beta.1.md)。[0.3.1 正式版](https://github.com/lzh2034855417-beep/Android-Personal-Agent/releases/latest)仍为默认稳定下载；复现测试包请使用 `v0.3.2-beta.1` 标签。
 
 ## 能做什么
 
