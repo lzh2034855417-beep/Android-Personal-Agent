@@ -98,9 +98,16 @@ def verify_result(manifest, result):
                 "local invocation differs from input")
         if task["window"] is None:
             require(row["outcome"] == "NOT_RUN" and row.get("rawResponse") is None and row.get("displayedResponse") is None, "unrun task has output")
+            require(body.get("requestPayload") is None and row["evidenceRevision"] == "unrun:"+hashlib.sha256(task["inputJson"].encode()).hexdigest(), "unrun request binding mismatch")
         else:
             require(row["outcome"] == "LOCAL" and isinstance(row.get("rawResponse"), str) and row["rawResponse"].strip(), "local answer missing")
             require(re.fullmatch(r"[0-9a-f]{64}", row["evidenceRevision"]), "invalid evidence revision")
+            request_text = body.get("requestPayload")
+            require(isinstance(request_text, str) and request_text.strip(), "missing recorded request")
+            request = json.loads(request_text)
+            require(isinstance(request, dict) and request.get("schemaVersion") == 1 and request.get("requestId") and
+                    request.get("bundleRevision") == row["evidenceRevision"] and request.get("question") == task["question"],
+                    "recorded request differs from execution identity")
             executed += 1
     result.update(captureStatus="COMPLETE" if executed == len(rows) else "PARTIAL", executedTasks=executed,
                   notRunTasks=len(rows)-executed, semanticStatus="PENDING")

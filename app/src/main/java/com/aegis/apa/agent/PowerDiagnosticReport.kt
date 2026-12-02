@@ -58,7 +58,7 @@ object PowerDiagnosticReportBuilder {
                 if (window.isDrainRange) appendLine("耗电量为系统记录的区间，上下限均保留，不取中点作为精确值。")
                 if (window.durationMillis >= MIN_RUNTIME_PROJECTION_WINDOW_MILLIS && projectedHours.isFinite()) {
                     appendLine("同等使用强度预计续航：${formatRange(window.capacityMah / upperMahPerHour, projectedHours)}小时")
-                    appendLine("外推提示：按本周期含待机的平均耗电折算，假设电池从满电开始；不是连续亮屏或剩余续航，也不代表今天全天。")
+                    appendLine("外推提示：按本周期平均耗电折算，使用场景和待机占比未知，假设电池从满电开始；不是连续亮屏或剩余续航，也不代表今天全天。")
                 } else if (window.durationMillis < MIN_RUNTIME_PROJECTION_WINDOW_MILLIS) {
                     appendLine("窗口提示：统计窗口不足 2 小时，仅保留实测速率，不外推完整续航。")
                 }
@@ -131,7 +131,7 @@ object PowerDiagnosticReportBuilder {
                 val projectedHours = window.capacityMah / mahPerHour
                 if (window.durationMillis >= MIN_RUNTIME_PROJECTION_WINDOW_MILLIS && projectedHours.isFinite()) {
                     appendLine("Projected runtime at the same intensity: ${formatRange(window.capacityMah / upperMahPerHour, projectedHours)} hours")
-                    appendLine("Projection note: extrapolated from this window's average including standby, assuming a full battery; not continuous screen-on or remaining runtime, or today's full-day result.")
+                    appendLine("Projection note: extrapolated from this window's average, with unknown usage scene and standby share, assuming a full battery; not continuous screen-on or remaining runtime, or today's full-day result.")
                 } else if (window.durationMillis < MIN_RUNTIME_PROJECTION_WINDOW_MILLIS) appendLine("Window note: under 2 hours; keep the measured rate only and do not project full runtime.")
             }
             appendLine(AppPowerRanking.build(snapshot, AppLanguage.EN))

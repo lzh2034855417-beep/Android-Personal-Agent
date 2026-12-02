@@ -46,10 +46,14 @@ object QuestionPlanner {
         val topics=linkedSetOf<DiagnosisTopic>()
         val signals=PowerAnalysisPreflight.detect(q)
         if (signals.asksBatteryHealth) topics += DiagnosisTopic.BATTERY_HEALTH
-        val runtime=has("续航","还能用多久","能用几小时","看视频多久","看视频多长","runtime","battery life","battery last","will it last","how long")
+        val runtime=has("续航","还能用多久","能用几小时","看视频多久","看视频多长","runtime","battery life","battery last","will it last","how long") ||
+            has("满电") && Regex("(?:撑|用)(?:多久|几小时)").containsMatchIn(q)
         if (runtime) topics += DiagnosisTopic.RUNTIME
         val rate=has("耗电快","掉电快","掉得快","耗电速度","掉电速度","今天耗电","电量下降","电量掉","掉电正常","耗电正常","drain rate","draining fast","drains fast","per hour","hourly drain","normal battery drain")
-        if (rate || signals.asksDrainRate && !runtime) topics += DiagnosisTopic.DRAIN_RATE
+        // Bounded ellipses inside a power-report question; unrelated speeds remain unclassified.
+        val localRate=Regex("^(?:(?:平均)?每小时(?:掉|消耗)(?:了)?(?:多少|几格)(?:电量|电)?|(?:这个|这)(?:掉电)?速度(?:正常吗|算正常吗|快吗)|(?:今天|今日)(?:全天)?(?:就是|都)?(?:掉电|掉)(?:得|这么|那么)?快(?:吗|不快)?)$")
+            .matches(q.trimEnd('？','?'))
+        if (rate || localRate || signals.asksDrainRate && !runtime) topics += DiagnosisTopic.DRAIN_RATE
         val bgRank=PowerAnalysisPreflight.asksBackgroundConsumptionRanking(q)
         val clauses=q.split(Regex("[，,；;。？！?!\\n]|\\band\\b|以及|还有|另外"))
         val totalRank=clauses.any(PowerAnalysisPreflight::asksConsumptionRanking) ||

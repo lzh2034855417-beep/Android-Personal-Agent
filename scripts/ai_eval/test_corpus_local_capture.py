@@ -59,13 +59,16 @@ class LocalCaptureTests(unittest.TestCase):
     def result(self, manifest):
         rows = []
         for task in manifest["tasks"]:
+            revision = "e" * 64 if task["window"] else "unrun:"+hashlib.sha256(task["inputJson"].encode()).hexdigest()
+            request = json.dumps({"schemaVersion":1,"requestId":"request-a","bundleRevision":revision,
+                                  "question":task["question"]}) if task["window"] else None
             payload = json.dumps({"adapter": capture.ADAPTER, "question": task["question"],
                                   "language": task["language"], "sourceInput": task["inputJson"],
-                                  "window": task["window"], "requestPayload": None,
+                                  "window": task["window"], "requestPayload": request,
                                   "fixtureDefaults": capture.FIXTURE_DEFAULTS}, ensure_ascii=False)
             rows.append({"id": task["id"], "groupId": task["groupId"], "split": "development",
                          "language": task["language"], "question": task["question"],
-                         "evidenceRevision": "e" * 64, "payloadHash": hashlib.sha256(payload.encode()).hexdigest(),
+                         "evidenceRevision": revision, "payloadHash": hashlib.sha256(payload.encode()).hexdigest(),
                          "finalPayload": payload, "rawResponse": "core" if task["window"] else None,
                          "displayedResponse": "display" if task["window"] else None,
                          "outcome": "LOCAL" if task["window"] else "NOT_RUN",
@@ -76,16 +79,21 @@ class LocalCaptureTests(unittest.TestCase):
         manifest = self.manifest()
         self.assertEqual(2, len(manifest["tasks"]))
         original = self.result(manifest)
-        for change in ("question", "hash", "missing", "run", "input", "defaults"):
+        for change in ("question", "hash", "missing", "run", "input", "defaults", "request-null", "request-question", "request-revision"):
             result = copy.deepcopy(original)
             if change == "question": result["cases"][0]["question"] = "other"
             if change == "hash": result["cases"][0]["payloadHash"] = "0" * 64
             if change == "missing": result["cases"].pop()
             if change == "run": result["runId"] = "old-run"
-            if change in ("input", "defaults"):
+            if change in ("input", "defaults", "request-null", "request-question", "request-revision"):
                 payload = json.loads(result["cases"][0]["finalPayload"])
                 if change == "input": payload["sourceInput"] = "{}"
-                else: payload["fixtureDefaults"]["usesActualDrain"] = True
+                elif change == "defaults": payload["fixtureDefaults"]["usesActualDrain"] = True
+                elif change == "request-null": payload["requestPayload"] = None
+                else:
+                    request = json.loads(payload["requestPayload"])
+                    request["question" if change=="request-question" else "bundleRevision"] = "wrong"
+                    payload["requestPayload"] = json.dumps(request)
                 text = json.dumps(payload)
                 result["cases"][0].update(finalPayload=text, payloadHash=hashlib.sha256(text.encode()).hexdigest())
             with self.subTest(change=change), self.assertRaises(ValueError):

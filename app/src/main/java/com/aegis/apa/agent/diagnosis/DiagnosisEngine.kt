@@ -46,8 +46,8 @@ object DiagnosisEngine {
                     "The requested metric in this part is unclear: ${q.text}. Is it total consumption, background consumption or speed? This part cannot be silently replaced by another question.")
                 DiagnosisTopic.DRAIN_RATE->LocalPowerAnswerBuilder.build(snapshot,if(en) "Is my battery drain rate normal?" else "今天耗电快不快",language)
                 DiagnosisTopic.RUNTIME->if(plan.continuousUsage) text(
-                    "这份累计耗电包含待机，不能算出还能连续看视频或游戏多久；需要相应连续使用场景的独立观察。",
-                    "This cumulative window includes standby; it cannot predict remaining continuous video or gaming time. A separate observation for that scenario is needed.")
+                    "这份累计统计的场景和待机占比未知，不能算出还能连续看视频或游戏多久；需要相应连续使用场景的独立观察。",
+                    "Usage scene and standby share in this cumulative window are unknown; it cannot predict remaining continuous video or gaming time. A separate observation for that scenario is needed.")
                     else LocalPowerAnswerBuilder.build(snapshot,if(en) "How long will my battery last?" else "预计续航多久",language)
                 DiagnosisTopic.TOTAL_CONSUMPTION->LocalPowerAnswerBuilder.build(snapshot,if(en) "Which app uses the most battery?" else "哪个应用最费电",language)
                 DiagnosisTopic.BACKGROUND_CONSUMPTION->LocalPowerAnswerBuilder.build(snapshot,if(en) "Which app uses the most battery in the background?" else "后台哪个应用耗电最多",language)

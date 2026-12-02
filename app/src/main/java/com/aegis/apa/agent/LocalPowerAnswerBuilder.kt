@@ -129,8 +129,8 @@ object LocalPowerAnswerBuilder {
         val high = window.capacityMah / (window.drainMah / hours)
         if (!low.isFinite() || !high.isFinite()) return if (en) "No valid runtime projection." else "数据不足，不能外推续航。"
         val value = range(low, high)
-        return if (en) "Full-battery extrapolation: $value hours, including standby; not remaining or continuous screen-on runtime."
-            else "从满电外推约 $value 小时，包含待机；不是剩余续航，也不是连续亮屏时长。"
+        return if (en) "Full-battery extrapolation: $value hours; usage scene and standby share are unknown; not remaining or continuous screen-on runtime."
+            else "从满电外推约 $value 小时，使用场景和待机占比未知；不是剩余续航，也不是连续亮屏时长。"
     }
 
     private fun validWindow(w: BatteryDrainWindowEvidence) = DrainRateInterpretation.validWindow(w)
