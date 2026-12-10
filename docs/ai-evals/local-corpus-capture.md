@@ -21,3 +21,13 @@ python -B scripts/ai_eval/corpus_local_capture.py --output local-testing/corpus-
 退出码：0=全部请求任务实际捕获，1=部分任务未适配，2=执行/元数据/覆盖/哈希等失败。退出0也不表示回答正确；首版预期退出1、8 LOCAL和40 NOT_RUN。不能把NOT_RUN填成空泛答案或算通过。
 
 `LOCAL` 表示实际执行本地渲染器，`synthetic=true` 表示证据是合成夹具；它不是模型准确率，也不是手机界面或报告解析成绩。完整原始核心/显示回答供后续按 [语义审阅规则](semantic-review.md)核对。所有语义结果先保持 PENDING。
+
+## 2026-12-02 实际执行
+
+已完成两次实际捕获：[修复前](captures/window-before.json)、[修复后](captures/window-after.json)、[输入对齐与差异](captures/window-comparison.json)。每次48条任务中8条LOCAL、40条NOT_RUN；48条语义结果均待审，不叫整批通过。两个捕获的源码提交分别写在文件内。
+
+首轮暴露四条中文问法落入通用回答、外推擅自断言包含待机。有限中文分类及外推边界修复后，同输入复测四条中文均给出窗口数值，满电外推保留83.3–100.0小时条件区间并说明未知场景/待机占比。8条已执行回答中5条显示文本变化，不把变化数量当准确率或人工验收。
+
+本轮新增请求绑定校验：LOCAL必须保留与问题及证据revision一致的实际诊断请求；NOT_RUN没有请求，且绑定原始输入摘要。缺失、过期、缺项、跳过执行器或篡改结果均拒绝。
+
+2026-12-10归档复核：上述修复源码为 `28b749e`，测试实际执行于12/02。[云端两项任务](https://github.com/lzh2034855417-beep/Android-Personal-Agent/actions/runs/46813130478)均成功，Android16仪器108项/105通过/3条条件跳过/零失败。本地全量943项/938通过/5跳过（4私人原包、1未配置的可选捕获入口），Python52项通过，两种Lint零错误。实际捕获另行配置执行器，4项执行器测试全部执行且无跳过。[完整校验记录](../releases/0.3.2-beta.2-dev-corpus-validation.json)保留两个不同分母；没有把40条NOT_RUN当通过。12/10仅重新读取报告和核对记录，未重跑Android或实体手机验收。

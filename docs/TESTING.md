@@ -505,3 +505,12 @@ After the approved branch was locally synchronized to `D:/AndroidPersonalAgent`,
 - 修改前后canonical corpusRevision：dd5ac2fb93ba933a0ce80eed18a48ab5efbc88c59a22fe1b8c286af9e9a489db → e12630bfdcc8967e8454e89dca6f61f83f1b755916792e046186c29d020e6024。120基础案例/240双语任务/30家族、72/24/24分组和DRAFT状态保留；所有家族输入及分组不变，其他96条未改且未下审阅结论。
 - 逐题证据值、变更前后字段及文件摘要见 ai-evals/reviews/2026-12-02-batch-24-model-review.json。只读复核未发现可操作问题，未把第二次模型检查当独立人工批准。
 - 本轮未修改应用代码、执行产品回答、请求评测服务、冻结语料或发布新版本；不重复Android构建，不沿用前批JVM/仪器数字冒充本次结果。实际本地回答捕获适配与人工真值审阅仍待推进。
+
+### E05 实际本地回答捕获及反例修复（12/02执行，12/10归档）
+
+- 首条执行链读取24个development案例的48条语言任务，仅向JVM传输入、不含oracle；通过生产DiagnosisConversationContext与AttachedReportAnswerBuilder执行。精确区间窗口适配8条，其余40条NOT_RUN，不补造设备、包名、健康或参考证据。两次实际执行器均4项/零跳过并产生新runId收据。
+- 首轮de73315发现中文四条问法落入通用回复和外推无证据断言包含待机；新增行为回归实际4项/3失败（修正测试声明笔误后），修复为有限中文分类及场景/待机占比未知。修复源码28b749e，同一证据/问题复测8条，5条显示回答变化；48条输入对齐不代表48条已执行或回答正确。
+- 本地全量943：938通过、5跳过（4私人原包、1未配置的可选捕获入口），零失败；Python52通过，Debug/Release Lint零错误，预览与仪器APK构建成功。实际捕获是单独配置的运行，不把常规套件中可选入口跳过当作已捕获。
+- 云端run46813130478两项job均成功；12/10从GitHub重新核对源码28b749e及原始XML，Android16/API36共108项/105通过/3跳过/零失败错误。三跳过仍为选定报告URI及两项Root设备条件。测试执行日期为12/02，12/10仅归档，没有重跑Android。
+- 复核发现实际请求绑定校验缺口，增加缺失/错问题/错revision反例并修复；增量复核无未解决问题。完整前后合成捕获见ai-evals/captures/window-before.json、window-after.json及window-comparison.json，校验摘要见releases/0.3.2-beta.2-dev-corpus-validation.json。所有语义状态PENDING，未作人工批准或准确率评分。
+- 此前收尾因自动审批服务额度用尽而未执行下载/归档，现按正常审批路径恢复。实体手机、私人OEM原包、真实模型、升级数据保留仍待验，未发布新安装包。

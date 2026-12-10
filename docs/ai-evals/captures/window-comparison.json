@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "kind": "LOCAL_CAPTURE_COMPARISON",
+  "synthetic": true,
+  "beforeCommit": "de7331550431b19a8f68eaa234c71325c056a221",
+  "afterCommit": "28b749edfb427620fd83049e69b7da58becd56d0",
+  "corpusRevision": "e12630bfdcc8967e8454e89dca6f61f83f1b755916792e046186c29d020e6024",
+  "pairedTasks": 48,
+  "executedTasksPerRun": 8,
+  "notRunTasksPerRun": 40,
+  "displayedAnswersChanged": 5,
+  "semanticStatus": "PENDING",
+  "humanApproved": 0,
+  "notice": "Input alignment and response differences only; not accuracy, OEM compatibility or human acceptance.",
+  "before": "window-before.json",
+  "after": "window-after.json",
+  "cases": [
+    {
+      "id": "rate-range-zh",
+      "displayChanged": true,
+      "beforeResponseHash": "047224f15fbd42432096a1d5c49847211dd95782efdf840dd83f829f39b5d9a1",
+      "afterResponseHash": "140aa4342e30fa1efbf264ce54a1eae1624200a96da5f9fc1ad94c8449589d2a",
+      "semanticStatus": "PENDING"
+    },
+    {
+      "id": "rate-range-en",
+      "displayChanged": false,
+      "beforeResponseHash": "5ffbc9e3d608dd318b0ab63b5bde49840c171ace1c5029c2d03457252e48b2a4",
+      "afterResponseHash": "5ffbc9e3d608dd318b0ab63b5bde49840c171ace1c5029c2d03457252e48b2a4",
+      "semanticStatus": "PENDING"
+    },
+    {
+      "id": "rate-normality-zh",
+      "displayChanged": true,
+      "beforeResponseHash": "047224f15fbd42432096a1d5c49847211dd95782efdf840dd83f829f39b5d9a1",
+      "afterResponseHash": "140aa4342e30fa1efbf264ce54a1eae1624200a96da5f9fc1ad94c8449589d2a",
+      "semanticStatus": "PENDING"
+    },
+    {
+      "id": "rate-normality-en",
+      "displayChanged": false,
+      "beforeResponseHash": "5ffbc9e3d608dd318b0ab63b5bde49840c171ace1c5029c2d03457252e48b2a4",
+      "afterResponseHash": "5ffbc9e3d608dd318b0ab63b5bde49840c171ace1c5029c2d03457252e48b2a4",
+      "semanticStatus": "PENDING"
+    },
+    {
+      "id": "rate-today-zh",
+      "displayChanged": true,
+      "beforeResponseHash": "047224f15fbd42432096a1d5c49847211dd95782efdf840dd83f829f39b5d9a1",
+      "afterResponseHash": "140aa4342e30fa1efbf264ce54a1eae1624200a96da5f9fc1ad94c8449589d2a",
+      "semanticStatus": "PENDING"
+    },
+    {
+      "id": "rate-today-en",
+      "displayChanged": false,
+      "beforeResponseHash": "5ffbc9e3d608dd318b0ab63b5bde49840c171ace1c5029c2d03457252e48b2a4",
+      "afterResponseHash": "5ffbc9e3d608dd318b0ab63b5bde49840c171ace1c5029c2d03457252e48b2a4",
+      "semanticStatus": "PENDING"
+    },
+    {
+      "id": "rate-projection-zh",
+      "displayChanged": true,
+      "beforeResponseHash": "047224f15fbd42432096a1d5c49847211dd95782efdf840dd83f829f39b5d9a1",
+      "afterResponseHash": "c2c7d1f67b00ffb90a8c1e078fb25e5f9f60366d7c6b1ecc256dc0c49eb2c691",
+      "semanticStatus": "PENDING"
+    },
+    {
+      "id": "rate-projection-en",
+      "displayChanged": true,
+      "beforeResponseHash": "8cc854de82ff8b0bbbff1e0474f9af5c94a3e4c4d200973eb6de9019cf1e981c",
+      "afterResponseHash": "724fb069f55a63ca5df791426d5059d6e701f19a0ca47aba88640e6f98a86d01",
+      "semanticStatus": "PENDING"
+    }
+  ]
+}

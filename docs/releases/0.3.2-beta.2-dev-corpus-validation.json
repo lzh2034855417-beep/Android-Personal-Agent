@@ -1,0 +1,58 @@
+{
+  "jvm": {
+    "tests": 943,
+    "passed": 938,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 5,
+    "privateSampleSkips": 4,
+    "optionalCaptureConfigurationSkips": 1
+  },
+  "lint": {
+    "debug": {
+      "errors": 0,
+      "warnings": 37
+    },
+    "release": {
+      "errors": 0,
+      "warnings": 37
+    }
+  },
+  "pythonTests": 52,
+  "build": "SUCCESS",
+  "sourceCommit": "28b749edfb427620fd83049e69b7da58becd56d0",
+  "validationDate": "2026-12-02",
+  "archivedDate": "2026-12-10",
+  "ciRun": "https://github.com/lzh2034855417-beep/Android-Personal-Agent/actions/runs/46813130478",
+  "ciStatus": "SUCCESS",
+  "instrumentation": {
+    "skipped": 3,
+    "errors": 0,
+    "failures": 0,
+    "tests": 108
+  },
+  "instrumentationSkips": [
+    {
+      "class": "com.aegis.apa.BugReportMetadataDiagnosticTest",
+      "test": "inspectSelectedReportMetadataOnly"
+    },
+    {
+      "class": "com.aegis.apa.RootAuthorizationUiTest",
+      "test": "devicePageAutomaticallyReadsAndCachesHardwareWithoutScheduling"
+    },
+    {
+      "class": "com.aegis.apa.RootAuthorizationUiTest",
+      "test": "existingRootGrantIsDetectedWithoutReadingBatteryOrReports"
+    }
+  ],
+  "capturePerRun": {
+    "executedTasks": 8,
+    "requestedLanguageTasks": 48,
+    "humanApproved": 0,
+    "notRun": 40,
+    "semanticStatus": "PENDING"
+  },
+  "physicalDeviceVerified": false,
+  "realModelVerified": false,
+  "published": false
+}
